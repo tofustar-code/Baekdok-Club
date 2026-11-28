@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f0e6">
+<title>백독도서관 | 독서동아리 백독클럽 회원이 추천하는 책</title>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<style>
+:root{
+  --bg:#f5f0e6;
+  --surface:#fffdf9;
+  --shelf:#efe7d6;
+  --ink:#231f1a;
+  --muted:#6d6357;
+  --line:#e2d8c5;
+  --walnut:#3b281c;
+  --walnut-dark:#271a12;
+  --forest:#2f5233;
+  --forest-soft:#e5efe6;
+  --ochre:#b87d28;
+  --ochre-soft:#fbf2e1;
+  --rose:#c94a5a;
+  --rose-soft:#fdf0f2;
+  --shadow:0 12px 28px rgba(35,31,26,.08);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}
+
+.wrap{width:min(1180px,calc(100% - 32px));margin:0 auto}
+
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:rgba(255,253,249,.94);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  height:56px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-size:.96rem}
+.brand-mark{
+  width:30px;height:30px;border-radius:8px;
+  background:var(--walnut);color:#f8ecd6;
+  display:grid;place-items:center;font-weight:900;font-size:.86rem;
+  box-shadow:inset 0 0 0 1px rgba(248,236,214,.22);
+}
+.brand strong{font-weight:900;color:var(--walnut)}
+.brand .sep{color:#cbbda6}
+.brand span{color:var(--muted);font-size:.82rem;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.reg-btn{
+  padding:8px 14px;border-radius:9px;
+  background:var(--walnut);color:#fffdf9;
+  font-size:.82rem;font-weight:700;transition:background .15s,transform .15s;
+  display:inline-flex;align-items:center;gap:4px;
+}
+.reg-btn:hover{background:var(--walnut-dark);transform:translateY(-1px)}
+
+.hero{padding:24px 0 16px}
+.hero-row{
+  display:grid;grid-template-columns:1.35fr .95fr;gap:20px;align-items:stretch;
+}
+.hero-main{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:22px 24px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:0 4px 16px rgba(35,31,26,.04);
+}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:.8rem;font-weight:800;color:var(--forest);
+  margin:0 0 6px;
+}
+.hero h1{
+  margin:0;
+  font-size:clamp(1.85rem,3.6vw,2.45rem);
+  font-weight:900;letter-spacing:-.04em;line-height:1.18;
+  color:var(--walnut);
+}
+.hl{position:relative;display:inline-block;z-index:1}
+.hl::after{
+  content:"";position:absolute;left:-3px;right:-3px;bottom:2px;height:11px;
+  background:#ebd59e;z-index:-1;border-radius:4px;
+}
+.subtitle{margin:8px 0 14px;color:var(--muted);font-size:.92rem;font-weight:600}
+
+.stats-strip{
+  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
+  padding-top:12px;border-top:1px solid #efe7d8;
+}
+.stat-item{padding-left:18px;border-left:1px solid var(--line)}
+.stat-item:first-child{border-left:0;padding-left:0}
+.stat-item strong{display:block;font-size:1.4rem;font-weight:900;color:var(--walnut);line-height:1.1}
+.stat-item span{font-size:.75rem;color:var(--muted);font-weight:600}
+
+.baekdok-card{
+  background:linear-gradient(160deg,#3a271b 0%,#261810 100%);
+  color:#f9f2e4;
+  border-radius:18px;
+  padding:22px 24px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.baekdok-card::after{
+  content:"百讀";
+  position:absolute;right:14px;bottom:-14px;
+  font-size:4.2rem;font-weight:900;color:rgba(255,255,255,.05);
+  pointer-events:none;
+}
+.baekdok-tag{
+  display:inline-block;align-self:flex-start;
+  padding:3px 9px;border-radius:999px;
+  background:rgba(235,213,158,.16);color:#f3d796;
+  font-size:.72rem;font-weight:800;margin-bottom:8px;
+}
+.baekdok-card h2{margin:0 0 8px;font-size:1.05rem;font-weight:800;line-height:1.35;color:#fff8ea}
+.baekdok-card p{margin:0;font-size:.83rem;color:rgba(249,242,228,.86);line-height:1.6}
+.baekdok-foot{
+  margin-top:12px;padding-top:10px;
+  border-top:1px solid rgba(249,242,228,.14);
+  font-size:.75rem;color:#e6c885;font-weight:700;
+}
+
+.summary-strip{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  background:#fbf7ef;border:1px solid var(--line);border-radius:14px;
+  padding:11px 16px;margin-bottom:18px;font-size:.81rem;color:#4b3f32;
+}
+.summary-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sum-pill{
+  padding:3px 9px;border-radius:999px;background:#fffdf9;border:1px solid #dfd3bd;
+  font-weight:700;color:var(--walnut);
+}
+
+.filter-panel{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px 18px 18px;
+  box-shadow:0 4px 16px rgba(35,31,26,.04);
+  margin-bottom:20px;
+}
+.filter-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid #efe7d8;
+}
+.tabs{display:flex;gap:18px;flex-wrap:wrap}
+.tab-btn{
+  background:none;border:0;padding:6px 2px;cursor:pointer;
+  font-size:.9rem;font-weight:700;color:var(--muted);
+  position:relative;transition:color .15s;
+}
+.tab-btn:hover{color:var(--walnut)}
+.tab-btn.active{color:var(--walnut);font-weight:900}
+.tab-btn.active::after{
+  content:"";position:absolute;left:0;right:0;bottom:-13px;height:2.5px;
+  background:var(--walnut);border-radius:2px;
+}
+.filter-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sort-select{
+  padding:7px 10px;border:1px solid var(--line);border-radius:9px;
+  background:#fbf8f2;color:var(--walnut);font-size:.82rem;font-weight:700;outline:none;cursor:pointer;
+}
+.sort-select:focus{border-color:var(--walnut);background:#fff}
+
+.search-box{position:relative;width:min(260px,100%)}
+.search-box svg{
+  position:absolute;left:11px;top:50%;transform:translateY(-50%);
+  width:15px;height:15px;color:#8c7f70;pointer-events:none;
+}
+.search-input{
+  width:100%;padding:8px 12px 8px 34px;
+  border:1px solid var(--line);border-radius:9px;
+  background:#fbf8f2;font-size:.84rem;color:var(--ink);outline:none;transition:border-color .15s,background .15s;
+}
+.search-input:focus{border-color:var(--walnut);background:#fff}
+
+.chip-grid{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;
+}
+.chip-btn{
+  padding:9px 8px;border-radius:8px;
+  border:1px solid var(--line);background:#fbf8f2;
+  color:#43382d;font-size:.8rem;font-weight:700;
+  cursor:pointer;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:all .14s;
+}
+.chip-btn:hover{border-color:#cbbba0;background:#f3ece0}
+.chip-btn.active{background:var(--walnut);border-color:var(--walnut);color:#fffdf9}
+
+.cohort-grid{
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;
+}
+.cohort-btn{
+  padding:8px 6px;border-radius:8px;
+  border:1px solid var(--line);background:#fbf8f2;
+  color:#43382d;font-size:.78rem;font-weight:700;
+  cursor:pointer;text-align:center;line-height:1.25;
+  transition:all .14s;
+}
+.cohort-btn small{display:block;font-size:.66rem;color:var(--muted);font-weight:600;margin-top:1px}
+.cohort-btn:hover{border-color:#cbbba0;background:#f3ece0}
+.cohort-btn.active{background:var(--forest);border-color:var(--forest);color:#fff}
+.cohort-btn.active small{color:rgba(255,255,255,.82)}
+
+.best-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:11px 14px;border-radius:10px;
+  background:var(--rose-soft);border:1px solid #f4ccd2;
+  font-size:.84rem;color:#5c2b32;font-weight:600;
+}
+.best-banner b{color:var(--rose)}
+
+.list-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.list-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.list-title h2{margin:0;font-size:1.08rem;font-weight:900;color:var(--walnut)}
+.list-title span{font-size:.84rem;color:var(--muted);font-weight:700}
+.reset-link{
+  border:0;background:#ece4d5;color:var(--walnut);
+  padding:4px 10px;border-radius:6px;font-size:.76rem;font-weight:800;cursor:pointer;
+}
+.list-motto{font-size:.8rem;color:var(--muted);font-weight:600}
+
+.gallery{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:18px;
+  padding-bottom:44px;
+}
+.book-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:13px;
+  min-height:408px;
+  display:flex;flex-direction:column;
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+  content-visibility:auto;
+  contain-intrinsic-size:0 415px;
+}
+.book-card:hover{
+  transform:translateY(-3px);
+  box-shadow:var(--shadow);
+  border-color:#cfbda2;
+}
+
+.book-cover{
+  border-radius:11px;
+  padding:15px 15px 12px;
+  height:176px;
+  flex:0 0 176px;
+  color:#fffdf9;
+  display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;overflow:hidden;cursor:pointer;
+}
+.book-cover::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:7px;
+  background:rgba(0,0,0,.22);
+}
+.book-card[data-tone="0"] .book-cover{background:linear-gradient(145deg,#3b281c,#5a3e2c)}
+.book-card[data-tone="1"] .book-cover{background:linear-gradient(145deg,#25452b,#3c6744)}
+.book-card[data-tone="2"] .book-cover{background:linear-gradient(145deg,#243b55,#39597d)}
+.book-card[data-tone="3"] .book-cover{background:linear-gradient(145deg,#6e431c,#975f2c)}
+.book-card[data-tone="4"] .book-cover{background:linear-gradient(145deg,#4b2c36,#6d414f)}
+
+.cover-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;padding-left:4px}
+.cover-eyebrow{font-size:.64rem;font-weight:800;letter-spacing:.1em;color:rgba(255,253,249,.78)}
+.rank-badge{
+  padding:2px 8px;border-radius:999px;
+  background:#f4d37e;color:#231f1a;font-size:.66rem;font-weight:900;
+}
+.cover-title{
+  margin:0;padding-left:4px;font-size:1.05rem;font-weight:800;line-height:1.34;
+  letter-spacing:-.02em;word-break:keep-all;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.cover-foot{
+  padding:8px 0 0 4px;border-top:1px solid rgba(255,253,249,.22);
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  font-size:.73rem;font-weight:700;color:rgba(255,253,249,.9);
+}
+.cover-foot span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover-cohort{
+  flex:none;padding:1px 7px;border-radius:999px;
+  background:rgba(255,253,249,.16);font-size:.68rem;font-weight:800;
+}
+
+.card-body{padding:11px 2px 0;display:flex;flex-direction:column;flex:1;min-height:0}
+.meta-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;min-height:22px}
+.theme-badge{
+  padding:3px 8px;border-radius:6px;background:var(--ochre-soft);color:#7b5114;
+  font-size:.71rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.meta-right{display:flex;align-items:center;gap:5px;flex:none}
+.mini-pill{
+  font-size:.7rem;font-weight:700;color:var(--muted);
+  background:#f4efe4;padding:2px 7px;border-radius:999px;border:0;cursor:pointer;
+}
+.mini-pill:hover{background:#e9e0ce;color:var(--walnut)}
+.card-title{
+  margin:0 0 6px;font-size:.94rem;font-weight:800;color:var(--ink);line-height:1.32;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer;
+}
+.author-line{
+  font-size:.78rem;margin-bottom:3px;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.author-line strong{font-weight:800;color:var(--walnut)}
+.author-line span{color:var(--muted);margin-left:5px;font-weight:600}
+.desc-line{
+  margin:0 0 8px;font-size:.76rem;color:var(--muted);line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+
+.card-actions{margin-top:auto;display:flex;align-items:center;gap:6px;height:36px}
+.book-link-btn{
+  flex:1;height:100%;padding:0 10px;border-radius:8px;border:1px solid #d9cbb3;
+  background:#f8f3e8;color:var(--walnut);font-size:.76rem;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:space-between;gap:4px;
+  cursor:pointer;transition:background .15s,border-color .15s;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.book-link-btn:hover{background:#efe6d4;border-color:#c3b090}
+.book-link-btn.disabled{opacity:.52;cursor:not-allowed;background:#f7f5f0;color:var(--muted)}
+
+.like-btn{
+  height:100%;padding:0 10px;min-width:54px;border-radius:8px;border:1px solid #e5dccb;
+  background:#fffdf9;color:#5f5448;font-size:.76rem;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  cursor:pointer;transition:all .15s;flex:none;
+}
+.like-btn:hover:not(.liked){border-color:#eeb6bf;background:#fff7f8;color:var(--rose)}
+.like-btn.liked{border-color:#f0b5be;background:var(--rose-soft);color:var(--rose);cursor:default}
+
+.comment-btn{
+  height:100%;padding:0 10px;border-radius:8px;border:1px solid #e5dccb;
+  background:#fffdf9;color:#4f453a;font-size:.76rem;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:all .15s;flex:none;
+}
+.comment-btn:hover{background:#f4efe4;border-color:#cfc1a8;color:var(--walnut)}
+
+.modal-backdrop{
+  position:fixed;inset:0;z-index:80;
+  background:rgba(28,20,14,.52);backdrop-filter:blur(2px);
+  display:none;align-items:center;justify-content:center;padding:16px;
+}
+.modal-backdrop.open{display:flex}
+.modal-box{
+  width:min(540px,100%);max-height:86vh;
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 24px 54px rgba(24,17,11,.24);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.modal-head{
+  padding:16px 20px;border-bottom:1px solid var(--line);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  background:#fbf8f2;
+}
+.modal-head h3{margin:0;font-size:1.03rem;font-weight:900;color:var(--walnut);line-height:1.35}
+.modal-head p{margin:3px 0 0;font-size:.78rem;color:var(--muted)}
+.modal-close{
+  border:0;background:#ede5d6;color:var(--walnut);
+  width:30px;height:30px;border-radius:8px;font-weight:800;cursor:pointer;flex:none;
+}
+.modal-body{
+  padding:16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;flex:1;
+}
+.detail-desc{
+  margin:0;padding:12px 14px;border-radius:12px;
+  background:#faf6ee;border:1px solid #ebe2d2;font-size:.86rem;line-height:1.65;
+  white-space:pre-line;word-break:break-word;
+}
+.detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.detail-btn{
+  padding:9px 14px;border-radius:9px;border:1px solid #d6c7ab;
+  background:#f8f3e8;color:var(--walnut);font-size:.8rem;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.detail-btn:hover{background:#efe6d4}
+.detail-btn.primary{background:var(--walnut);color:#fffdf9;border-color:var(--walnut)}
+.detail-btn.primary:hover{background:var(--walnut-dark)}
+
+.comment-list{display:flex;flex-direction:column;gap:8px}
+.comment-item{padding:10px 12px;border-radius:10px;background:#faf6ee;border:1px solid #ebe2d2}
+.comment-meta{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:.73rem;color:var(--muted);margin-bottom:4px;
+}
+.comment-meta strong{color:var(--walnut);font-weight:800}
+.comment-text{margin:0;font-size:.84rem;color:var(--ink);white-space:pre-line;word-break:break-word}
+.comment-empty{
+  text-align:center;padding:24px 12px;color:var(--muted);font-size:.83rem;
+  background:#faf6ee;border-radius:10px;border:1px dashed #dfd4c0;
+}
+.modal-foot{padding:14px 20px;border-top:1px solid var(--line);background:#fbf8f2}
+.comment-form{display:flex;flex-direction:column;gap:8px}
+.comment-form-row{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}
+.c-input{
+  width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:8px;
+  background:#fff;font-size:.82rem;color:var(--ink);outline:none;
+}
+.c-input:focus{border-color:var(--walnut)}
+.c-submit{
+  align-self:flex-end;padding:8px 16px;border:0;border-radius:8px;
+  background:var(--walnut);color:#fffdf9;font-size:.82rem;font-weight:800;cursor:pointer;
+}
+.c-submit:hover{background:var(--walnut-dark)}
+.c-submit:disabled{opacity:.5;cursor:default}
+
+.toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+  background:rgba(35,26,18,.94);color:#fffdf9;
+  padding:10px 18px;border-radius:999px;font-size:.82rem;font-weight:700;
+  opacity:0;pointer-events:none;transition:all .2s ease;z-index:100;
+  box-shadow:0 8px 20px rgba(0,0,0,.22);white-space:nowrap;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.52}}
+.skeleton-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:13px;
+  min-height:408px;display:flex;flex-direction:column;animation:pulse 1.4s ease-in-out infinite;
+}
+.sk-box{height:176px;border-radius:11px;background:#ebe3d5;margin-bottom:12px;flex:none}
+.sk-line{height:12px;border-radius:6px;background:#ebe3d5;margin-bottom:9px}
+.sk-line.w40{width:40%}.sk-line.w80{width:80%}.sk-line.w60{width:60%}
+.sk-btn{height:36px;border-radius:8px;background:#f2ece0;margin-top:auto}
+
+.empty{
+  grid-column:1/-1;text-align:center;padding:52px 16px;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--muted);font-size:.9rem;
+}
+
+.cta{
+  margin-bottom:36px;padding:20px 24px;border-radius:16px;
+  background:var(--surface);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.cta h3{margin:0 0 3px;font-size:1rem;font-weight:900;color:var(--walnut)}
+.cta p{margin:0;font-size:.84rem;color:var(--muted)}
+
+footer{
+  border-top:1px solid var(--line);background:#fffdf9;
+  padding:22px 0;text-align:center;color:var(--muted);font-size:.8rem;line-height:1.65;
+}
+
+@media(max-width:1040px){
+  .hero-row{grid-template-columns:1fr}
+  .gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .chip-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cohort-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-width:700px){
+  .list-motto{display:none}
+  .hero{padding:18px 0 12px}
+  .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .book-card{min-height:392px;padding:11px}
+  .book-cover{height:152px;flex:0 0 152px;padding:12px}
+  .chip-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .cohort-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .search-box,.sort-select{width:100%}
+  .brand span{display:none}
+  .comment-form-row{grid-template-columns:1fr}
+}
+@media(max-width:460px){
+  .gallery{grid-template-columns:1fr}
+  .chip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cohort-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">百</span>
+      <strong>백독도서관</strong>
+      <span class="sep">|</span>
+      <span>독서동아리 백독클럽 회원이 추천하는 책</span>
+    </a>
+    <div class="topbar-right">
+      <a class="reg-btn" href="register.html">추천 도서 등록 ↗</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-row">
+    <div class="hero-main">
+      <div>
+        <p class="eyebrow">독서동아리 백독클럽(百讀 Club) 서가</p>
+        <h1><span class="hl">백독도서관</span></h1>
+        <p class="subtitle">독서동아리 백독클럽 회원이 추천하는 책 · 한 권을 깊이 읽고 사유하는 회원 서가</p>
+      </div>
+      <div class="stats-strip">
+        <div class="stat-item">
+          <strong id="statCategories">-</strong>
+          <span>개의 서점 주제분류</span>
+        </div>
+        <div class="stat-item">
+          <strong id="statCohorts">21</strong>
+          <span>개 기수(39기~59기)</span>
+        </div>
+        <div class="stat-item">
+          <strong id="statBooks">-</strong>
+          <span>권의 추천 도서</span>
+        </div>
+      </div>
+    </div>
+
+    <aside class="baekdok-card" aria-label="백독(百讀)의 의미">
+      <div>
+        <span class="baekdok-tag">세종대왕 독서법 응용</span>
+        <h2>‘백독(百讀)’은 백 권을 읽는다는 뜻이 아닙니다</h2>
+        <p>
+          세종대왕께서 한 글·한 책을 백 번 읽듯 거듭 생각하고 뜻을 새기며 내 것으로 만들었던
+          <strong>정독·반복 독서법 ‘백독’</strong>을 응용했습니다. 다독(多讀)보다 깊은 이해와 성찰을 담은
+          백독클럽 회원들의 추천 도서를 한자리에 모았습니다.
+        </p>
+      </div>
+      <div class="baekdok-foot">百讀爲義 · 읽고 또 읽어 내 삶과 생각이 자라는 독서</div>
+    </aside>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="summary-strip" aria-label="참여 현황 요약">
+    <span><strong>백독클럽 참여 현황</strong></span>
+    <div class="summary-badges">
+      <span class="sum-pill" id="sumTopCohort">최다 추천 기수: -</span>
+      <span class="sum-pill" id="sumMonthBooks">이번 달 등록: 0권</span>
+      <span class="sum-pill" id="sumTotalLikes">누적 좋아요: 0</span>
+    </div>
+  </section>
+
+  <section class="filter-panel" aria-label="도서 분류 및 검색">
+    <div class="filter-head">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tabTheme" onclick="switchTab('theme')">주제관 (서점 분류)</button>
+        <button type="button" class="tab-btn" id="tabCohort" onclick="switchTab('cohort')">기수별 추천관</button>
+        <button type="button" class="tab-btn" id="tabBest" onclick="switchTab('best')">베스트셀러관</button>
+      </div>
+      <div class="filter-tools">
+        <select class="sort-select" id="sortSelect" aria-label="정렬 기준">
+          <option value="latest">최신 등록순</option>
+          <option value="likes">좋아요 추천순</option>
+          <option value="comments">댓글 많은순</option>
+        </select>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input class="search-input" id="searchInput" type="search" placeholder="책 제목, 닉네임, 주제 검색">
+        </div>
+      </div>
+    </div>
+
+    <div class="chip-grid" id="themeContainer"></div>
+    <div class="cohort-grid" id="cohortContainer" style="display:none"></div>
+    <div class="best-banner" id="bestBanner" style="display:none">
+      <span><b>♥ 좋아요 추천순</b>으로 정렬되는 베스트셀러관입니다. (도서당 1인 1회 좋아요 응원 가능)</span>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <div class="list-bar">
+      <div class="list-title">
+        <h2 id="listHeading">전체 추천 도서</h2>
+        <span id="listCount">0권</span>
+        <button type="button" class="reset-link" id="clearBtn" style="display:none">필터 초기화 ✕</button>
+      </div>
+      <span class="list-motto">백 권의 스쳐 가는 책보다, 백 번 새기는 한 권의 책</span>
+    </div>
+
+    <div class="gallery" id="galleryGrid">
+      <div class="skeleton-card"><div class="sk-box"></div><div class="sk-line w40"></div><div class="sk-line w80"></div><div class="sk-line w60"></div><div class="sk-btn"></div></div>
+      <div class="skeleton-card"><div class="sk-box"></div><div class="sk-line w40"></div><div class="sk-line w80"></div><div class="sk-line w60"></div><div class="sk-btn"></div></div>
+      <div class="skeleton-card"><div class="sk-box"></div><div class="sk-line w40"></div><div class="sk-line w80"></div><div class="sk-line w60"></div><div class="sk-btn"></div></div>
+      <div class="skeleton-card"><div class="sk-box"></div><div class="sk-line w40"></div><div class="sk-line w80"></div><div class="sk-line w60"></div><div class="sk-btn"></div></div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div>
+      <h3>백독클럽 회원님의 추천 도서를 서가에 꽂아 주세요!</h3>
+      <p>개인정보 보호를 위해 닉네임과 동아리 기수(39기~59기), 교보문고 등 도서 링크를 입력해 등록할 수 있습니다.</p>
+    </div>
+    <a class="reg-btn" href="register.html">추천 도서 등록하러 가기 ↗</a>
+  </section>
+</main>
+
+<div class="modal-backdrop" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3 id="detailModalTitle">도서 상세 정보</h3>
+        <p id="detailModalSub"></p>
+      </div>
+      <button type="button" class="modal-close" id="closeDetailModal" aria-label="상세 창 닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="detail-desc" id="detailModalDesc"></p>
+      <div class="detail-actions" id="detailModalActions"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="commentModal" role="dialog" aria-modal="true" aria-labelledby="commentModalTitle">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div>
+        <h3 id="commentModalTitle">도서 한줄 댓글</h3>
+        <p id="commentModalSub">백독클럽 회원과 독자들이 남긴 감상과 댓글 (Google 시트 저장)</p>
+      </div>
+      <button type="button" class="modal-close" id="closeCommentModal" aria-label="댓글 창 닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="comment-list" id="commentList"></div>
+    </div>
+    <div class="modal-foot">
+      <form class="comment-form" id="commentForm">
+        <div class="comment-form-row">
+          <input class="c-input" id="commentNick" type="text" maxlength="20" required placeholder="닉네임 (예: 세종독서가)">
+          <input class="c-input" id="commentText" type="text" maxlength="160" required placeholder="간단한 댓글을 남겨 보세요 (최대 160자)">
+        </div>
+        <button type="submit" class="c-submit" id="commentSubmitBtn">댓글 남기기</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <strong>백독도서관</strong> · 독서동아리 백독클럽 회원이 추천하는 책<br>
+    세종대왕의 ‘백독(百讀)’ 독서법을 바탕으로 함께 읽고 사유하는 열린 서가
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const API_URL = "{WEB_APP_URL}";
+const SHEET_ID = "{SHEET_ID}";
+const CACHE_KEY = "baekdok_books_cache_v3";
+const LIKES_COUNT_KEY = "baekdok_likes_total_v1";
+const LIKED_SET_KEY = "baekdok_liked_once_v1";
+const COMMENTS_KEY = "baekdok_comments_v2";
+const VOTER_ID_KEY = "baekdok_voter_uid_v1";
+const COMMENT_COOLDOWN_MS = 12000;
+
+const BOOK_CATEGORIES = [
+  "소설/문학", "시/에세이", "인문/철학", "역사/문화", "사회/정치", "경제/경영",
+  "자기계발", "과학/수학", "IT/컴퓨터", "예술/대중문화", "종교/명상", "기타/교양"
+];
+
+const COHORTS = Array.from({{ length: 21 }}, (_, i) => {{
+  const gen = 39 + i;
+  const year = 2011 + i;
+  return {{ gen, year, label: `${{gen}}기`, sub: `${{year}}년 입학` }};
+}});
+
+const SAMPLE_BOOKS = [
+  {{
+    id: "sample-1", cohort: "42기", student: "책벌레선비", category: "인문/철학",
+    title: "백독의 지혜와 사유의 힘",
+    description: "수박 겉핥기가 아닌 한 구절을 백 번 새기며 읽는 정독의 본질을 짚어 준 책.",
+    bookUrl: "https://product.kyobobook.co.kr/", likes: 18, createdAt: "2026-11-05"
+  }},
+  {{
+    id: "sample-2", cohort: "45기", student: "새벽책장", category: "소설/문학",
+    title: "어린 시절의 서재와 계절의 기록",
+    description: "인물의 내면 변화와 계절의 감각이 섬세하게 얽혀 여러 번 다시 읽게 된 소설.",
+    bookUrl: "https://product.kyobobook.co.kr/", likes: 24, createdAt: "2026-11-12"
+  }},
+  {{
+    id: "sample-3", cohort: "39기", student: "훈민정음지기", category: "역사/문화",
+    title: "세종, 말과 글로 백성을 품다",
+    description: "백성을 향한 깊은 성찰과 탐구 정신이 어떻게 독서와 집필로 이어졌는지 살펴본 역사서.",
+    bookUrl: "https://product.kyobobook.co.kr/", likes: 31, createdAt: "2026-11-18"
+  }},
+  {{
+    id: "sample-4", cohort: "51기", student: "별빛노트", category: "과학/수학",
+    title: "질문하는 과학자의 노트",
+    description: "어려운 과학 개념을 일상 속 질문으로 풀어내어 문과생도 즐겁게 완독한 교양서.",
+    bookUrl: "https://product.kyobobook.co.kr/", likes: 12, createdAt: "2026-11-24"
+  }}
+];
+
+let books = [];
+let bookIndexMap = new Map();
+let activeTab = "theme";
+let selectedCategory = "";
+let selectedCohort = "";
+let activeCommentBookKey = "";
+let lastCommentSentAt = 0;
+let searchTimer = null;
+let toastTimer = null;
+const pendingLikes = new Set();
+
+let localLikeTotals = {{}};
+let userLikedMap = {{}};
+let localComments = {{}};
+
+try {{ localLikeTotals = JSON.parse(localStorage.getItem(LIKES_COUNT_KEY) || "{{}}"); }} catch {{}}
+try {{ userLikedMap = JSON.parse(localStorage.getItem(LIKED_SET_KEY) || "{{}}"); }} catch {{}}
+try {{ localComments = JSON.parse(localStorage.getItem(COMMENTS_KEY) || "{{}}"); }} catch {{}}
+
+const $ = id => document.getElementById(id);
+
+function getVoterId() {{
+  try {{
+    let uid = localStorage.getItem(VOTER_ID_KEY);
+    if (!uid) {{
+      uid = "bd_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem(VOTER_ID_KEY, uid);
+    }}
+    return uid;
+  }} catch {{
+    return "bd_guest";
+  }}
+}}
+
+function showToast(msg) {{
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2300);
+}}
+
+function esc(v) {{
+  return String(v ?? "").replace(/[&<>"']/g, c => ({{
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }}[c]));
+}}
+
+function safeBookURL(v) {{
+  if (!v) return "";
+  try {{
+    const u = new URL(String(v).trim());
+    return (u.protocol === "https:" || u.protocol === "http:") ? u.href : "";
+  }} catch {{
+    return "";
+  }}
+}}
+
+function getLinkLabel(url) {{
+  if (!url) return "링크 미등록";
+  try {{
+    const host = new URL(url).hostname.replace(/^www\\./i, "");
+    if (/kyobobook\\.co\\.kr$/i.test(host)) return "교보문고";
+    if (/aladin\\.co\\.kr$/i.test(host)) return "알라딘";
+    if (/yes24\\.com$/i.test(host)) return "YES24";
+    return "도서 링크";
+  }} catch {{
+    return "도서 링크";
+  }}
+}}
+
+function normalizeCategory(raw) {{
+  const s = String(raw ?? "").trim();
+  if (!s) return "기타/교양";
+  if (BOOK_CATEGORIES.includes(s)) return s;
+  if (/소설|문학/.test(s)) return "소설/문학";
+  if (/시|에세이|산문/.test(s)) return "시/에세이";
+  if (/인문|철학|고전/.test(s)) return "인문/철학";
+  if (/역사|문화/.test(s)) return "역사/문화";
+  if (/사회|정치|법|복지/.test(s)) return "사회/정치";
+  if (/경제|경영|금융|투자/.test(s)) return "경제/경영";
+  if (/자기계발|습관/.test(s)) return "자기계발";
+  if (/과학|수학|생명|물리|화학/.test(s)) return "과학/수학";
+  if (/it|컴퓨터|ai|소프트웨어|프로그래밍/i.test(s)) return "IT/컴퓨터";
+  if (/예술|미술|음악|영화|건축|디자인/.test(s)) return "예술/대중문화";
+  if (/종교|명상|불교|기독교/.test(s)) return "종교/명상";
+  return "기타/교양";
+}}
+
+function normalizeCohort(raw) {{
+  const s = String(raw ?? "").trim();
+  const match = s.match(/(39|4\\d|5[0-9])기?/);
+  return match ? `${{match[1]}}기` : s;
+}}
+
+function getBookKey(b) {{
+  return String(b.id || b.bookUrl || b.kyoboUrl || b.url || `${{b.cohort}}_${{b.student}}_${{b.title}}`).trim();
+}}
+
+function rebuildBookMap() {{
+  bookIndexMap = new Map();
+  for (let i = 0; i < books.length; i++) {{
+    bookIndexMap.set(getBookKey(books[i]), books[i]);
+  }}
+}}
+
+function getLikeCount(b) {{
+  const key = getBookKey(b);
+  const srv = Number(b.likes ?? b.likeCount ?? 0) || 0;
+  const loc = Number(localLikeTotals[key] ?? 0) || 0;
+  return Math.max(srv, loc);
+}}
+
+function isLikedByUser(b) {{
+  return Boolean(userLikedMap[getBookKey(b)]);
+}}
+
+function getCommentsForBook(b) {{
+  const key = getBookKey(b);
+  const fromServer = Array.isArray(b.comments) ? b.comments : [];
+  const fromLocal = Array.isArray(localComments[key]) ? localComments[key] : [];
+  if (!fromLocal.length) return fromServer;
+  const merged = fromServer.slice();
+  for (let i = 0; i < fromLocal.length; i++) {{
+    const lc = fromLocal[i];
+    const dup = merged.some(sc => sc.nick === lc.nick && sc.text === lc.text && sc.date === lc.date);
+    if (!dup) merged.push(lc);
+  }}
+  return merged;
+}}
+
+async function copyLink(url) {{
+  if (!url) {{
+    showToast("복사할 도서 링크가 없습니다.");
+    return;
+  }}
+  try {{
+    await navigator.clipboard.writeText(url);
+    showToast("도서 링크가 클립보드에 복사되었습니다.");
+  }} catch {{
+    showToast("링크 복사를 지원하지 않는 환경입니다.");
+  }}
+}}
+
+async function requestAPI(params) {{
+  if (!API_URL.startsWith("https://script.google.com/")) {{
+    throw new Error("Apps Script URL 설정이 필요합니다.");
+  }}
+  try {{
+    const cbName = "cb_" + Date.now();
+    const query = new URLSearchParams({{ ...params, sheetId: SHEET_ID, callback: cbName }}).toString();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+
+    const res = await fetch(API_URL + "?" + query, {{
+      method: "GET", mode: "cors", credentials: "omit", redirect: "follow",
+      cache: "no-store", signal: controller.signal
+    }});
+    clearTimeout(timer);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = await res.text();
+    const cleaned = text.trim().replace(/^[a-zA-Z0-9_$]+\\s*\\(/, "").replace(/\\);?\\s*$/, "");
+    return JSON.parse(cleaned);
+  }} catch {{
+    return new Promise((resolve, reject) => {{
+      const cb = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+      const s = document.createElement("script");
+      s.async = true;
+      s.referrerPolicy = "no-referrer";
+      const timer = setTimeout(() => {{ cleanup(); reject(new Error("서버 응답 시간이 초과되었습니다.")); }}, 14000);
+      function cleanup() {{ clearTimeout(timer); delete window[cb]; s.remove(); }}
+      window[cb] = data => {{ cleanup(); resolve(data); }};
+      s.onerror = () => {{ cleanup(); reject(new Error("데이터 서버에 연결하지 못했습니다.")); }};
+      s.src = API_URL + "?" + new URLSearchParams({{ ...params, sheetId: SHEET_ID, callback: cb }}).toString();
+      document.head.appendChild(s);
+    }});
+  }}
+}}
+
+function switchTab(tab) {{
+  activeTab = tab;
+  $("tabTheme").classList.toggle("active", tab === "theme");
+  $("tabCohort").classList.toggle("active", tab === "cohort");
+  $("tabBest").classList.toggle("active", tab === "best");
+  $("themeContainer").style.display = tab === "theme" ? "grid" : "none";
+  $("cohortContainer").style.display = tab === "cohort" ? "grid" : "none";
+  $("bestBanner").style.display = tab === "best" ? "flex" : "none";
+  if (tab === "best") $("sortSelect").value = "likes";
+  renderGallery();
+}}
+
+function renderThemeChips() {{
+  $("themeContainer").innerHTML = [
+    `<button type="button" class="chip-btn ${{selectedCategory === "" ? "active" : ""}}" data-cat="">전체 주제</button>`,
+    ...BOOK_CATEGORIES.map(cat =>
+      `<button type="button" class="chip-btn ${{selectedCategory === cat ? "active" : ""}}" data-cat="${{esc(cat)}}">${{esc(cat)}}</button>`
+    )
+  ].join("");
+}}
+
+function renderCohortChips() {{
+  $("cohortContainer").innerHTML = [
+    `<button type="button" class="cohort-btn ${{selectedCohort === "" ? "active" : ""}}" data-cohort="">전체 기수<small>39기~59기</small></button>`,
+    ...COHORTS.map(c =>
+      `<button type="button" class="cohort-btn ${{selectedCohort === c.label ? "active" : ""}}" data-cohort="${{esc(c.label)}}">${{esc(c.label)}}<small>${{esc(c.sub)}}</small></button>`
+    )
+  ].join("");
+}}
+
+function updateStatsAndSummary() {{
+  const usedCats = new Set();
+  const cohortCounts = new Map();
+  let totalLikes = 0;
+  let monthBooks = 0;
+  const nowPrefix = new Date().toISOString().slice(0, 7);
+
+  for (let i = 0; i < books.length; i++) {{
+    const b = books[i];
+    usedCats.add(normalizeCategory(b.category || b.theme));
+    const coh = normalizeCohort(b.cohort || b.generation || "");
+    if (coh) cohortCounts.set(coh, (cohortCounts.get(coh) || 0) + 1);
+    totalLikes += getLikeCount(b);
+    const created = String(b.createdAt || "");
+    if (created.startsWith(nowPrefix)) monthBooks += 1;
+  }}
+
+  $("statCategories").textContent = usedCats.size || BOOK_CATEGORIES.length;
+  $("statBooks").textContent = books.length;
+  $("sumTotalLikes").textContent = `누적 좋아요: ${{totalLikes}}`;
+  $("sumMonthBooks").textContent = `이번 달 등록: ${{monthBooks}}권`;
+
+  let topCohort = "-";
+  let topCount = 0;
+  cohortCounts.forEach((cnt, coh) => {{
+    if (cnt > topCount) {{ topCount = cnt; topCohort = coh; }}
+  }});
+  $("sumTopCohort").textContent = topCount > 0 ? `최다 추천 기수: ${{topCohort}} (${{topCount}}권)` : "최다 추천 기수: -";
+}}
+
+function sortBookList(list) {{
+  const mode = activeTab === "best" ? "likes" : $("sortSelect").value;
+  const copy = list.slice();
+  if (mode === "likes") {{
+    return copy.sort((a, b) => getLikeCount(b) - getLikeCount(a));
+  }}
+  if (mode === "comments") {{
+    return copy.sort((a, b) => getCommentsForBook(b).length - getCommentsForBook(a).length);
+  }}
+  return copy.sort((a, b) => {{
+    const ta = Date.parse(a.createdAt || 0) || 0;
+    const tb = Date.parse(b.createdAt || 0) || 0;
+    if (ta !== tb) return tb - ta;
+    return books.indexOf(b) - books.indexOf(a);
+  }});
+}}
+
+function renderGallery() {{
+  const q = $("searchInput").value.trim().toLowerCase();
+  const isTheme = activeTab === "theme";
+  const isCohort = activeTab === "cohort";
+  const isBest = activeTab === "best";
+  const hasFilter = Boolean(q || (isTheme && selectedCategory) || (isCohort && selectedCohort));
+  $("clearBtn").style.display = hasFilter ? "inline-block" : "none";
+
+  if (isBest) $("listHeading").textContent = "베스트셀러관 (좋아요 추천순)";
+  else if (isCohort && selectedCohort) {{
+    const info = COHORTS.find(c => c.label === selectedCohort);
+    $("listHeading").textContent = `${{selectedCohort}} 추천관${{info ? ` (${{info.sub}})` : ""}}`;
+  }} else if (isTheme && selectedCategory) $("listHeading").textContent = `${{selectedCategory}} 서가`;
+  else $("listHeading").textContent = "전체 추천 도서 갤러리";
+
+  const filtered = books.filter(b => {{
+    const cat = normalizeCategory(b.category || b.theme);
+    const cohort = normalizeCohort(b.cohort || b.generation || "");
+    if (isTheme && selectedCategory && cat !== selectedCategory) return false;
+    if (isCohort && selectedCohort && cohort !== selectedCohort) return false;
+    if (q) {{
+      const hay = `${{b.title || ""}} ${{b.student || ""}} ${{b.description || ""}} ${{cat}} ${{cohort}}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }}
+    return true;
+  }});
+
+  const list = sortBookList(filtered);
+  $("listCount").textContent = `${{list.length}}권`;
+
+  if (!list.length) {{
+    $("galleryGrid").innerHTML = `<div class="empty">선택한 조건에 맞는 추천 도서가 아직 없습니다. 다른 주제나 기수를 둘러보거나 첫 번째 도서를 추천해 보세요!</div>`;
+    return;
+  }}
+
+  $("galleryGrid").innerHTML = list.map((b, idx) => {{
+    const key = getBookKey(b);
+    const bookUrl = safeBookURL(b.bookUrl || b.kyoboUrl || b.url);
+    const linkLabel = getLinkLabel(bookUrl);
+    const nick = esc(b.student || b.nickname || "백독회원");
+    const cohort = esc(normalizeCohort(b.cohort || b.generation || ""));
+    const cat = esc(normalizeCategory(b.category || b.theme));
+    const title = esc(b.title || "제목 미입력 도서");
+    const desc = esc(b.description || "백독클럽 회원이 깊이 읽고 추천하는 도서입니다.");
+    const likes = getLikeCount(b);
+    const liked = isLikedByUser(b);
+    const comments = getCommentsForBook(b);
+    const rankBadge = isBest ? `<span class="rank-badge">추천 ${{idx + 1}}위</span>` : "";
+
+    return `
+      <article class="book-card" data-tone="${{idx % 5}}" data-key="${{esc(key)}}">
+        <div class="book-cover" data-detail-key="${{esc(key)}}" title="도서 상세 보기">
+          <div>
+            <div class="cover-top">
+              <span class="cover-eyebrow">BAEKDOK LIBRARY</span>
+              ${{rankBadge}}
+            </div>
+            <h3 class="cover-title">${{title}}</h3>
+          </div>
+          <div class="cover-foot">
+            <span>추천인 · ${{nick}}</span>
+            ${{cohort ? `<span class="cover-cohort">${{cohort}}</span>` : ""}}
+          </div>
+        </div>
+
+        <div class="card-body">
+          <div class="meta-top">
+            <span class="theme-badge">${{cat}}</span>
+            <div class="meta-right">
+              <button type="button" class="mini-pill" data-copy-key="${{esc(key)}}" title="도서 링크 복사">복사</button>
+              <span class="mini-pill">💬 ${{comments.length}}</span>
+            </div>
+          </div>
+          <h4 class="card-title" data-detail-key="${{esc(key)}}">${{title}}</h4>
+          <div class="author-line"><strong>${{nick}}</strong>${{cohort ? `<span>${{cohort}}</span>` : ""}}</div>
+          <p class="desc-line">${{desc}}</p>
+
+          <div class="card-actions">
+            ${{
+              bookUrl
+                ? `<a class="book-link-btn" href="${{esc(bookUrl)}}" target="_blank" rel="noopener noreferrer"><span>${{esc(linkLabel)}}</span><span>↗</span></a>`
+                : `<button type="button" class="book-link-btn disabled" disabled title="도서 링크가 등록되지 않았습니다"><span>링크 미등록</span></button>`
+            }}
+            <button type="button" class="like-btn ${{liked ? "liked" : ""}}" data-like-key="${{esc(key)}}" aria-pressed="${{liked}}" title="${{liked ? "이미 좋아요를 누른 책입니다" : "좋아요 추천하기 (1인 1회)"}}">
+              <span>${{liked ? "♥" : "♡"}}</span>
+              <span class="like-num">${{likes}}</span>
+            </button>
+            <button type="button" class="comment-btn" data-comment-key="${{esc(key)}}" title="댓글 보기 및 작성">
+              <span>댓글</span>
+            </button>
+          </div>
+        </div>
+      </article>
+    `;
+  }}).join("");
+}}
+
+function openDetailModal(key) {{
+  const book = bookIndexMap.get(key);
+  if (!book) return;
+  const cohortText = normalizeCohort(book.cohort || book.generation || "");
+  const catText = normalizeCategory(book.category || book.theme);
+  const url = safeBookURL(book.bookUrl || book.kyoboUrl || book.url);
+  const label = getLinkLabel(url);
+
+  $("detailModalTitle").textContent = book.title || "도서 상세 정보";
+  $("detailModalSub").textContent = `추천인: ${{book.student || "백독회원"}}${{cohortText ? ` (${{cohortText}})` : ""}} · ${{catText}} · ♥ ${{getLikeCount(book)}}`;
+  $("detailModalDesc").textContent = book.description || "백독클럽 회원이 깊이 읽고 추천하는 도서입니다.";
+
+  const buttons = [];
+  if (url) {{
+    buttons.push(`<a class="detail-btn primary" href="${{esc(url)}}" target="_blank" rel="noopener noreferrer">${{esc(label)}}에서 보기 ↗</a>`);
+    buttons.push(`<button type="button" class="detail-btn" data-copy-key="${{esc(key)}}">링크 복사</button>`);
+  }}
+  buttons.push(`<button type="button" class="detail-btn" data-comment-key="${{esc(key)}}">댓글 보기 (${{getCommentsForBook(book).length}})</button>`);
+  $("detailModalActions").innerHTML = buttons.join("");
+  $("detailModal").classList.add("open");
+}}
+
+function closeDetailModal() {{
+  $("detailModal").classList.remove("open");
+}}
+
+async function handleLike(key, btnEl) {{
+  if (userLikedMap[key] || pendingLikes.has(key)) {{
+    showToast("이미 좋아요로 추천한 도서입니다 ♥");
+    return;
+  }}
+  const book = bookIndexMap.get(key);
+  if (!book) return;
+
+  pendingLikes.add(key);
+  userLikedMap[key] = true;
+  const nextCount = getLikeCount(book) + 1;
+  book.likes = nextCount;
+  localLikeTotals[key] = nextCount;
+
+  try {{
+    localStorage.setItem(LIKED_SET_KEY, JSON.stringify(userLikedMap));
+    localStorage.setItem(LIKES_COUNT_KEY, JSON.stringify(localLikeTotals));
+  }} catch {{}}
+
+  updateStatsAndSummary();
+  if (activeTab === "best" || $("sortSelect").value === "likes") {{
+    renderGallery();
+  }} else if (btnEl) {{
+    btnEl.classList.add("liked");
+    btnEl.setAttribute("aria-pressed", "true");
+    btnEl.querySelector("span").textContent = "♥";
+    btnEl.querySelector(".like-num").textContent = nextCount;
+  }}
+  showToast("추천 도서에 좋아요를 남겼어요! ♥");
+
+  try {{
+    const res = await requestAPI({{
+      action: "like", id: book.id || key,
+      url: book.bookUrl || book.kyoboUrl || book.url || key, voterId: getVoterId()
+    }});
+    if (res && res.ok && typeof res.likes === "number") {{
+      book.likes = res.likes;
+      localLikeTotals[key] = res.likes;
+      localStorage.setItem(LIKES_COUNT_KEY, JSON.stringify(localLikeTotals));
+      updateStatsAndSummary();
+      if (activeTab === "best" || $("sortSelect").value === "likes") renderGallery();
+      else if (btnEl) btnEl.querySelector(".like-num").textContent = res.likes;
+    }}
+  }} catch {{}} finally {{ pendingLikes.delete(key); }}
+}}
+
+function openCommentModal(key) {{
+  const book = bookIndexMap.get(key);
+  if (!book) return;
+  closeDetailModal();
+  activeCommentBookKey = key;
+  const cohortText = normalizeCohort(book.cohort || book.generation || "");
+  $("commentModalTitle").textContent = book.title || "도서 댓글";
+  $("commentModalSub").textContent = `추천인: ${{book.student || "백독회원"}}${{cohortText ? ` (${{cohortText}})` : ""}} · ${{normalizeCategory(book.category || book.theme)}}`;
+  renderCommentList(book);
+  $("commentModal").classList.add("open");
+  $("commentNick").focus();
+}}
+
+function closeCommentModal() {{
+  $("commentModal").classList.remove("open");
+  activeCommentBookKey = "";
+}}
+
+function renderCommentList(book) {{
+  const items = getCommentsForBook(book);
+  if (!items.length) {{
+    $("commentList").innerHTML = `<div class="comment-empty">아직 등록된 댓글이 없습니다. 첫 감상평이나 댓글을 남겨 보세요!</div>`;
+    return;
+  }}
+  $("commentList").innerHTML = items.map(c => `
+    <div class="comment-item">
+      <div class="comment-meta">
+        <strong>${{esc(c.nick || c.author || "익명독자")}}</strong>
+        <span>${{esc(c.date || "")}}</span>
+      </div>
+      <p class="comment-text">${{esc(c.text || c.content || "")}}</p>
+    </div>
+  `).join("");
+}}
+
+$("commentForm").addEventListener("submit", async e => {{
+  e.preventDefault();
+  if (!activeCommentBookKey) return;
+
+  const nowMs = Date.now();
+  if (nowMs - lastCommentSentAt < COMMENT_COOLDOWN_MS) {{
+    showToast("잠시 후 다시 댓글을 남겨 주세요.");
+    return;
+  }}
+
+  const nick = $("commentNick").value.trim() || "백독독자";
+  const text = $("commentText").value.trim();
+  if (!text) return;
+
+  lastCommentSentAt = nowMs;
+  const submitBtn = $("commentSubmitBtn");
+  submitBtn.disabled = true;
+
+  const d = new Date(nowMs);
+  const dateStr = `${{d.getFullYear()}}.${{String(d.getMonth() + 1).padStart(2, "0")}}.${{String(d.getDate()).padStart(2, "0")}}`;
+  const newComment = {{ nick, text, date: dateStr }};
+
+  if (!Array.isArray(localComments[activeCommentBookKey])) localComments[activeCommentBookKey] = [];
+  localComments[activeCommentBookKey].push(newComment);
+  try {{ localStorage.setItem(COMMENTS_KEY, JSON.stringify(localComments)); }} catch {{}}
+
+  const book = bookIndexMap.get(activeCommentBookKey);
+  if (book) {{
+    if (!Array.isArray(book.comments)) book.comments = [];
+    book.comments.push(newComment);
+    renderCommentList(book);
+  }}
+  $("commentText").value = "";
+  renderGallery();
+
+  try {{
+    const res = await requestAPI({{ action: "comment", bookId: activeCommentBookKey, id: activeCommentBookKey, nick, text }});
+    showToast(res && res.ok ? "댓글이 Google 시트에 저장되었습니다." : "댓글이 등록되었습니다.");
+  }} catch {{
+    showToast("댓글이 등록되었습니다. (오프라인 캐시 반영)");
+  }} finally {{
+    submitBtn.disabled = false;
+  }}
+}});
+
+$("closeCommentModal").addEventListener("click", closeCommentModal);
+$("commentModal").addEventListener("click", e => {{ if (e.target === $("commentModal")) closeCommentModal(); }});
+$("closeDetailModal").addEventListener("click", closeDetailModal);
+$("detailModal").addEventListener("click", e => {{
+  if (e.target === $("detailModal")) {{ closeDetailModal(); return; }}
+  const copyBtn = e.target.closest("[data-copy-key]");
+  if (copyBtn) {{
+    const b = bookIndexMap.get(copyBtn.dataset.copyKey);
+    if (b) copyLink(safeBookURL(b.bookUrl || b.kyoboUrl || b.url));
+    return;
+  }}
+  const cBtn = e.target.closest("[data-comment-key]");
+  if (cBtn) openCommentModal(cBtn.dataset.commentKey);
+}});
+
+document.addEventListener("keydown", e => {{
+  if (e.key === "Escape") {{
+    if ($("commentModal").classList.contains("open")) closeCommentModal();
+    if ($("detailModal").classList.contains("open")) closeDetailModal();
+  }}
+}});
+
+async function loadBooks() {{
+  try {{
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (cached) {{
+      const parsed = JSON.parse(cached);
+      if (Array.isArray(parsed) && parsed.length) {{
+        books = parsed;
+        rebuildBookMap();
+        updateStatsAndSummary();
+        renderGallery();
+      }}
+    }}
+  }} catch {{}}
+
+  try {{
+    const data = await requestAPI({{ action: "list" }});
+    if (data && data.ok && Array.isArray(data.books) && data.books.length) {{
+      books = data.books;
+      rebuildBookMap();
+      for (let i = 0; i < data.books.length; i++) {{
+        const b = data.books[i];
+        const k = getBookKey(b);
+        const srv = Number(b.likes ?? b.likeCount ?? 0) || 0;
+        if (srv >= (localLikeTotals[k] || 0)) localLikeTotals[k] = srv;
+      }}
+      try {{
+        localStorage.setItem(LIKES_COUNT_KEY, JSON.stringify(localLikeTotals));
+        localStorage.setItem(CACHE_KEY, JSON.stringify(books));
+      }} catch {{}}
+    }} else if (!books.length) {{
+      books = SAMPLE_BOOKS.slice();
+      rebuildBookMap();
+    }}
+  }} catch {{
+    if (!books.length) {{
+      books = SAMPLE_BOOKS.slice();
+      rebuildBookMap();
+    }}
+  }}
+  updateStatsAndSummary();
+  renderGallery();
+}}
+
+$("themeContainer").addEventListener("click", e => {{
+  const btn = e.target.closest(".chip-btn");
+  if (!btn) return;
+  selectedCategory = btn.dataset.cat;
+  renderThemeChips();
+  renderGallery();
+}});
+
+$("cohortContainer").addEventListener("click", e => {{
+  const btn = e.target.closest(".cohort-btn");
+  if (!btn) return;
+  selectedCohort = btn.dataset.cohort;
+  renderCohortChips();
+  renderGallery();
+}});
+
+$("sortSelect").addEventListener("change", renderGallery);
+
+$("galleryGrid").addEventListener("click", e => {{
+  const likeBtn = e.target.closest(".like-btn");
+  if (likeBtn) {{ e.stopPropagation(); handleLike(likeBtn.dataset.likeKey, likeBtn); return; }}
+
+  const commentBtn = e.target.closest(".comment-btn");
+  if (commentBtn) {{ e.stopPropagation(); openCommentModal(commentBtn.dataset.commentKey); return; }}
+
+  const copyBtn = e.target.closest("[data-copy-key]");
+  if (copyBtn) {{
+    e.stopPropagation();
+    const b = bookIndexMap.get(copyBtn.dataset.copyKey);
+    if (b) copyLink(safeBookURL(b.bookUrl || b.kyoboUrl || b.url));
+    return;
+  }}
+
+  const detailEl = e.target.closest("[data-detail-key]");
+  if (detailEl) {{
+    e.stopPropagation();
+    openDetailModal(detailEl.dataset.detailKey);
+  }}
+}});
+
+$("searchInput").addEventListener("input", () => {{
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(renderGallery, 110);
+}});
+
+$("clearBtn").addEventListener("click", () => {{
+  $("searchInput").value = "";
+  selectedCategory = "";
+  selectedCohort = "";
+  $("sortSelect").value = "latest";
+  renderThemeChips();
+  renderCohortChips();
+  renderGallery();
+}});
+
+renderThemeChips();
+renderCohortChips();
+loadBooks();
+</script>
+</body>
+</html>

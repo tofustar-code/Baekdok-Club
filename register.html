@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f0e6">
+<title>추천 도서 등록 | 백독도서관</title>
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<style>
+:root{
+  --bg:#f5f0e6;
+  --surface:#fffdf9;
+  --ink:#231f1a;
+  --muted:#6d6357;
+  --line:#e2d8c5;
+  --walnut:#3b281c;
+  --walnut-dark:#271a12;
+  --forest:#2f5233;
+  --ochre:#b87d28;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard","Noto Sans KR",-apple-system,BlinkMacSystemFont,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(820px,calc(100% - 32px));margin:0 auto}
+
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:rgba(255,253,249,.94);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--line);
+}
+.topbar-inner{
+  height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-size:.96rem}
+.brand-mark{
+  width:30px;height:30px;border-radius:8px;background:var(--walnut);color:#f8ecd6;
+  display:grid;place-items:center;font-weight:900;font-size:.86rem;
+}
+.brand strong{font-weight:900;color:var(--walnut)}
+.back-btn{
+  padding:7px 13px;border-radius:8px;border:1px solid var(--line);
+  background:#fffdf9;color:var(--walnut);font-size:.82rem;font-weight:700;
+}
+.back-btn:hover{background:#f3ece0}
+
+.hero{padding:26px 0 14px}
+.eyebrow{font-size:.8rem;font-weight:800;color:var(--forest);margin:0 0 4px}
+.hero h1{margin:0;font-size:clamp(1.55rem,3vw,2rem);font-weight:900;letter-spacing:-.03em;color:var(--walnut)}
+.hl{position:relative;display:inline-block;z-index:1}
+.hl::after{
+  content:"";position:absolute;left:-2px;right:-2px;bottom:2px;height:10px;
+  background:#ebd59e;z-index:-1;border-radius:3px;
+}
+.hero p{margin:6px 0 0;color:var(--muted);font-size:.88rem}
+
+.card{
+  margin:14px auto 48px;background:var(--surface);
+  border:1px solid var(--line);border-radius:16px;
+  padding:clamp(20px,4vw,30px);
+  box-shadow:0 8px 24px rgba(35,31,26,.05);
+}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row{display:flex;flex-direction:column;gap:6px}
+.full{grid-column:1/-1}
+label{font-size:.84rem;font-weight:800;color:var(--walnut)}
+.field{
+  width:100%;border:1px solid var(--line);border-radius:10px;
+  padding:11px 13px;background:#fbf8f2;color:var(--ink);font:inherit;font-size:.9rem;outline:none;
+}
+.field:focus{border-color:var(--walnut);background:#fff;box-shadow:0 0 0 3px rgba(59,40,28,.08)}
+.hint{font-size:.76rem;color:var(--muted)}
+.dup-warn{font-size:.78rem;font-weight:700;color:#a8383b;display:none}
+.dup-warn.show{display:block}
+
+.chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.sample-chip{
+  border:1px solid #dfd3bd;background:#fbf7ef;color:#574736;
+  padding:4px 9px;border-radius:999px;font-size:.73rem;font-weight:700;cursor:pointer;
+}
+.sample-chip:hover{background:#efe5d2;color:var(--walnut)}
+.meta-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.title-input-wrap{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.title-input-wrap .field{flex:1;min-width:200px}
+.kyobo-shortcut-btn{
+  padding:0 14px;border-radius:10px;border:1px solid #d4c3a3;
+  background:#f6efe0;color:var(--walnut);font-size:.82rem;font-weight:800;
+  cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  transition:background .15s,border-color .15s;
+}
+.kyobo-shortcut-btn:hover{background:#ece0c6;border-color:#bfa882}
+
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
+.btn{
+  padding:12px 22px;border:0;border-radius:10px;
+  background:var(--walnut);color:#fffdf9;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer;
+}
+.btn:hover{background:var(--walnut-dark)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-sub{
+  padding:11px 14px;border-radius:10px;border:1px solid var(--line);
+  background:#fbf8f2;color:var(--muted);font-size:.82rem;font-weight:700;cursor:pointer;
+}
+.btn-sub:hover{background:#f2ece0;color:var(--walnut)}
+.status{font-size:.86rem;font-weight:700;color:var(--forest)}
+.note{
+  margin-top:20px;padding:14px 16px;border-radius:10px;
+  background:#f8f3e8;border:1px solid #e6dbc6;color:#524638;font-size:.82rem;line-height:1.65;
+}
+.honeypot{position:absolute;left:-9999px}
+footer{border-top:1px solid var(--line);background:#fffdf9;text-align:center;padding:20px;color:var(--muted);font-size:.8rem}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">百</span>
+      <strong>백독도서관</strong>
+    </a>
+    <a class="back-btn" href="index.html">← 백독도서관으로 돌아가기</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">독서동아리 백독클럽(百讀 Club)</p>
+    <h1>추천 도서 <span class="hl">등록하기</span></h1>
+    <p>개인정보 보호를 위해 성명 대신 닉네임을 사용하고, 학년·반 대신 동아리 기수(39기~59기)를 선택해 주세요.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="card">
+    <form id="submitForm">
+      <div class="grid">
+        <div class="row">
+          <label for="cohort">동아리 기수 (39기~59기) *</label>
+          <select class="field" id="cohort" required>
+            <option value="">기수 선택</option>
+          </select>
+          <span class="hint">39기(2011년 입학)부터 59기(2031년 입학)까지 선택할 수 있습니다.</span>
+        </div>
+
+        <div class="row">
+          <label for="nickname">닉네임 (성명 대신 사용 권장) *</label>
+          <input class="field" id="nickname" maxlength="25" required placeholder="예: 백독의별, 새벽책장">
+          <span class="hint">개인정보 보호를 위해 실명 대신 닉네임 입력을 권장합니다.</span>
+        </div>
+
+        <div class="row">
+          <label for="category">서점 책 분류 (주제관) *</label>
+          <select class="field" id="category" required>
+            <option value="">주제 분류 선택</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <label for="title">추천 도서 제목 *</label>
+          <div class="title-input-wrap">
+            <input class="field" id="title" maxlength="80" required placeholder="예: 백독의 지혜와 사유의 힘">
+            <button type="button" class="kyobo-shortcut-btn" id="kyoboTitleSearchBtn" title="입력한 도서 제목으로 교보문고에서 바로 검색">
+              <span>교보문고 제목 검색</span>
+              <span>↗</span>
+            </button>
+          </div>
+          <span class="dup-warn" id="dupWarning">이미 백독도서관에 등록된 도서 제목 또는 링크가 있습니다.</span>
+        </div>
+
+        <div class="row full">
+          <label for="bookUrl">도서 링크 (교보문고 및 기타 온라인서점·도서 페이지) *</label>
+          <div class="title-input-wrap">
+            <input class="field" id="bookUrl" type="url" required placeholder="https://product.kyobobook.co.kr/... 또는 https://...">
+            <button type="button" class="kyobo-shortcut-btn" id="kyoboDirectBtn" title="교보문고 바로가기">
+              <span>교보문고 바로가기</span>
+              <span>↗</span>
+            </button>
+          </div>
+          <span class="hint">교보문고 바로가기 버튼을 누르면 교보문고로 이동하며, 도서 제목이 입력되어 있으면 해당 제목 검색 페이지로 바로 연결됩니다.</span>
+        </div>
+
+        <div class="row full">
+          <div class="meta-line">
+            <label for="description">백독 추천 이유 및 한줄 소감</label>
+            <span class="hint" id="descCounter">0 / 300자</span>
+          </div>
+          <textarea class="field" id="description" rows="3" maxlength="300" placeholder="책을 깊이 읽으며 인상 깊었던 구절이나 백독클럽 회원들에게 추천하는 이유를 적어 주세요."></textarea>
+          <div class="chip-row" aria-label="추천 이유 작성 예시">
+            <button type="button" class="sample-chip" data-sample="한 구절을 여러 번 다시 읽을수록 새로운 의미가 보이는 책이라 백독 추천합니다.">+ 백독 감상 예시</button>
+            <button type="button" class="sample-chip" data-sample="백독클럽 정기 모임에서 함께 발제하고 깊이 토론하기 좋은 도서입니다.">+ 토론 추천 예시</button>
+          </div>
+        </div>
+
+        <div class="honeypot">
+          <label for="website">Website</label>
+          <input id="website" tabindex="-1" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="submitBtn" type="submit">백독도서관에 등록하기 ↗</button>
+        <button class="btn-sub" id="clearDraftBtn" type="button">임시저장 초기화</button>
+        <span class="status" id="submitStatus" aria-live="polite"></span>
+      </div>
+    </form>
+
+    <div class="note">
+      <strong>안내:</strong> ‘백독(百讀)’은 백 권을 읽는다는 뜻이 아니라, 세종대왕의 독서법처럼 한 권을 거듭 읽고 사유하는 독서 정신을 담고 있습니다. 입력 중인 내용은 브라우저에 자동 임시저장됩니다.
+    </div>
+  </div>
+</main>
+
+<footer>백독도서관 · 독서동아리 백독클럽 회원이 추천하는 책</footer>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbyU1o_UPgGWfgPKU2h66j75oG66uQpOQ_8t3YpLP-enluNUefjG2o8aBxTv4T6bRahMPQ/exec";
+const SHEET_ID = "1w4oh9pDKBHRIeDzhLkyUngnF_spWtOp6b7O1S4Fdo5A";
+const DRAFT_KEY = "baekdok_register_draft_v1";
+const CACHE_KEY = "baekdok_books_cache_v3";
+
+const BOOK_CATEGORIES = [
+  "소설/문학", "시/에세이", "인문/철학", "역사/문화", "사회/정치", "경제/경영",
+  "자기계발", "과학/수학", "IT/컴퓨터", "예술/대중문화", "종교/명상", "기타/교양"
+];
+
+const COHORTS = Array.from({ length: 21 }, (_, i) => {
+  const gen = 39 + i;
+  const year = 2011 + i;
+  return { value: `${gen}기`, text: `${gen}기 (${year}년 입학)` };
+});
+
+const $ = id => document.getElementById(id);
+
+function validBookURL(v) {
+  try {
+    const u = new URL(String(v).trim());
+    return (u.protocol === "https:" || u.protocol === "http:") ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+async function requestAPI(params) {
+  if (!API_URL.startsWith("https://script.google.com/")) {
+    throw new Error("Apps Script URL 설정이 필요합니다.");
+  }
+  try {
+    const cbName = "cb_" + Date.now();
+    const query = new URLSearchParams({ ...params, sheetId: SHEET_ID, callback: cbName }).toString();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+
+    const res = await fetch(API_URL + "?" + query, {
+      method: "GET", mode: "cors", credentials: "omit", redirect: "follow",
+      cache: "no-store", signal: controller.signal
+    });
+    clearTimeout(timer);
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const text = await res.text();
+    const cleaned = text.trim().replace(/^[a-zA-Z0-9_$]+\s*\(/, "").replace(/\);?\s*$/, "");
+    return JSON.parse(cleaned);
+  } catch {
+    return new Promise((resolve, reject) => {
+      const cb = "cb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+      const s = document.createElement("script");
+      s.async = true;
+      s.referrerPolicy = "no-referrer";
+      const timer = setTimeout(() => { cleanup(); reject(new Error("서버 응답 시간이 초과되었습니다.")); }, 15000);
+      function cleanup() { clearTimeout(timer); delete window[cb]; s.remove(); }
+      window[cb] = data => { cleanup(); resolve(data); };
+      s.onerror = () => { cleanup(); reject(new Error("서버에 연결하지 못했습니다.")); };
+      s.src = API_URL + "?" + new URLSearchParams({ ...params, sheetId: SHEET_ID, callback: cb }).toString();
+      document.head.appendChild(s);
+    });
+  }
+}
+
+COHORTS.forEach(c => {
+  const opt = document.createElement("option");
+  opt.value = c.value;
+  opt.textContent = c.text;
+  $("cohort").appendChild(opt);
+});
+
+BOOK_CATEGORIES.forEach(cat => {
+  const opt = document.createElement("option");
+  opt.value = cat;
+  opt.textContent = cat;
+  $("category").appendChild(opt);
+});
+
+let existingTitles = new Set();
+let existingUrls = new Set();
+try {
+  const cachedBooks = JSON.parse(localStorage.getItem(CACHE_KEY) || "[]");
+  if (Array.isArray(cachedBooks)) {
+    for (let i = 0; i < cachedBooks.length; i++) {
+      const b = cachedBooks[i];
+      if (b.title) existingTitles.add(String(b.title).trim().toLowerCase());
+      const u = String(b.bookUrl || b.kyoboUrl || b.url || "").trim().toLowerCase();
+      if (u) existingUrls.add(u);
+    }
+  }
+} catch {}
+
+function checkDuplicate() {
+  const t = $("title").value.trim().toLowerCase();
+  const u = $("bookUrl").value.trim().toLowerCase();
+  const isDup = (t && existingTitles.has(t)) || (u && existingUrls.has(u));
+  $("dupWarning").classList.toggle("show", Boolean(isDup));
+}
+
+function updateCounter() {
+  const len = $("description").value.length;
+  $("descCounter").textContent = `${len} / 300자`;
+}
+
+let draftTimer = null;
+function saveDraft() {
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        cohort: $("cohort").value,
+        nickname: $("nickname").value,
+        category: $("category").value,
+        title: $("title").value,
+        bookUrl: $("bookUrl").value,
+        description: $("description").value
+      }));
+    } catch {}
+  }, 150);
+}
+
+function restoreDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (!d) return;
+    if (d.cohort) $("cohort").value = d.cohort;
+    if (d.nickname) $("nickname").value = d.nickname;
+    if (d.category) $("category").value = d.category;
+    if (d.title) $("title").value = d.title;
+    if (d.bookUrl) $("bookUrl").value = d.bookUrl;
+    if (d.description) $("description").value = d.description;
+    updateCounter();
+    checkDuplicate();
+  } catch {}
+}
+
+function buildKyoboSearchUrl(titleText) {
+  const q = String(titleText || "").trim();
+  if (!q) return "https://www.kyobobook.co.kr/";
+  return `https://search.kyobobook.co.kr/search?keyword=${encodeURIComponent(q)}`;
+}
+
+function openKyoboWithTitle(fillUrlIfEmpty = false) {
+  const titleVal = $("title").value.trim();
+  const targetUrl = buildKyoboSearchUrl(titleVal);
+  if (!titleVal) {
+    window.open("https://www.kyobobook.co.kr/", "_blank", "noopener,noreferrer");
+    return;
+  }
+  if (fillUrlIfEmpty && !$("bookUrl").value.trim()) {
+    $("bookUrl").value = targetUrl;
+    saveDraft();
+    checkDuplicate();
+  }
+  window.open(targetUrl, "_blank", "noopener,noreferrer");
+}
+
+$("kyoboTitleSearchBtn").addEventListener("click", () => openKyoboWithTitle(true));
+$("kyoboDirectBtn").addEventListener("click", () => {
+  const currentUrl = validBookURL($("bookUrl").value.trim());
+  if (currentUrl) {
+    window.open(currentUrl, "_blank", "noopener,noreferrer");
+    return;
+  }
+  openKyoboWithTitle(true);
+});
+
+document.querySelectorAll(".sample-chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    const sample = chip.dataset.sample || "";
+    const cur = $("description").value.trim();
+    $("description").value = (cur ? `${cur} ${sample}` : sample).slice(0, 300);
+    updateCounter();
+    saveDraft();
+  });
+});
+
+$("clearDraftBtn").addEventListener("click", () => {
+  try { localStorage.removeItem(DRAFT_KEY); } catch {}
+  $("submitForm").reset();
+  updateCounter();
+  checkDuplicate();
+  $("submitStatus").textContent = "임시저장 내용을 초기화했습니다.";
+});
+
+["cohort", "nickname", "category", "title", "bookUrl", "description"].forEach(id => {
+  $(id).addEventListener("input", () => {
+    if (id === "description") updateCounter();
+    if (id === "title" || id === "bookUrl") checkDuplicate();
+    saveDraft();
+  });
+  $(id).addEventListener("change", saveDraft);
+});
+
+$("submitForm").onsubmit = async e => {
+  e.preventDefault();
+  if ($("website").value) return;
+
+  const status = $("submitStatus");
+  const btn = $("submitBtn");
+  const bookUrl = validBookURL($("bookUrl").value.trim());
+
+  if (!bookUrl) {
+    status.textContent = "올바른 웹 링크(https://... 또는 http://...)를 입력해 주세요.";
+    return;
+  }
+
+  const payload = {
+    action: "submit",
+    cohort: $("cohort").value,
+    student: $("nickname").value.trim(),
+    nickname: $("nickname").value.trim(),
+    category: $("category").value,
+    theme: $("category").value,
+    title: $("title").value.trim(),
+    description: $("description").value.trim(),
+    bookUrl,
+    kyoboUrl: bookUrl,
+    url: bookUrl
+  };
+
+  btn.disabled = true;
+  status.textContent = "백독도서관 서가에 등록 중입니다…";
+
+  try {
+    const result = await requestAPI(payload);
+    if (!result.ok) throw new Error(result.message || "등록하지 못했습니다.");
+    try { localStorage.removeItem(DRAFT_KEY); } catch {}
+    $("submitForm").reset();
+    updateCounter();
+    checkDuplicate();
+    status.textContent = "✓ 등록 완료! 백독도서관 갤러리에서 확인해 보세요.";
+  } catch (err) {
+    status.textContent = err.message;
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+restoreDraft();
+</script>
+</body>
+</html>
