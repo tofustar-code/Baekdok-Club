@@ -67,22 +67,27 @@ button,input,select{font:inherit}
 }
 .reg-btn:hover{background:var(--walnut-dark)}
 
-/* 상단 히어로 영역 */
+/* 상단 히어로 영역: 통계 제거 후 좌우 균형 잡힌 서가 헤더 디자인 */
 .hero{padding:22px 0 14px}
 .hero-row{
-  display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:stretch;
+  display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:stretch;
 }
 .hero-main{
   background:var(--surface);
   border:1px solid var(--line);
   border-radius:16px;
-  padding:22px 24px;
-  display:flex;flex-direction:column;justify-content:space-between;
+  padding:24px 26px;
+  display:flex;flex-direction:column;justify-content:center;gap:10px;
   box-shadow:0 4px 14px rgba(35,31,26,.03);
+  position:relative;overflow:hidden;
+}
+.hero-main::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:5px;
+  background:var(--walnut);
 }
 .hero h1{
   margin:0;
-  font-size:clamp(1.85rem,3.6vw,2.4rem);
+  font-size:clamp(1.9rem,3.6vw,2.45rem);
   font-weight:900;letter-spacing:-.04em;line-height:1.18;
   color:var(--walnut);
 }
@@ -91,16 +96,10 @@ button,input,select{font:inherit}
   content:"";position:absolute;left:-3px;right:-3px;bottom:2px;height:11px;
   background:#ebd59e;z-index:-1;border-radius:4px;
 }
-.subtitle{margin:8px 0 14px;color:var(--muted);font-size:.9rem;font-weight:600}
-
-.stats-strip{
-  display:flex;align-items:center;gap:20px;flex-wrap:wrap;
-  padding-top:12px;border-top:1px solid #efe7d8;
+.subtitle{margin:0;color:#4a3f33;font-size:.95rem;font-weight:700}
+.hero-desc{
+  margin:2px 0 0;color:var(--muted);font-size:.84rem;line-height:1.6;word-break:keep-all;
 }
-.stat-item{padding-left:18px;border-left:1px solid var(--line)}
-.stat-item:first-child{border-left:0;padding-left:0}
-.stat-item strong{display:block;font-size:1.4rem;font-weight:900;color:var(--walnut);line-height:1.1}
-.stat-item span{font-size:.75rem;color:var(--muted);font-weight:600}
 
 /* 우측 백독 소개 카드: 서가 분위기에 자연스럽게 녹아드는 디자인 */
 .baekdok-card{
@@ -137,7 +136,7 @@ button,input,select{font:inherit}
   font-weight:700;color:var(--walnut);
 }
 
-/* 필터 & 주제관 패널 */
+/* 필터 & 도서 분류 패널 */
 .filter-panel{
   background:var(--surface);
   border:1px solid var(--line);
@@ -162,8 +161,8 @@ button,input,select{font:inherit}
   content:"";position:absolute;left:0;right:0;bottom:-13px;height:2.5px;
   background:var(--walnut);border-radius:2px;
 }
-.filter-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.search-box{position:relative;width:min(260px,100%)}
+.filter-tools{display:flex;align-items:center;gap:8px;width:min(280px,100%)}
+.search-box{position:relative;width:100%}
 .search-box svg{
   position:absolute;left:11px;top:50%;transform:translateY(-50%);
   width:15px;height:15px;color:#8c7f70;pointer-events:none;
@@ -174,12 +173,6 @@ button,input,select{font:inherit}
   background:#fbf8f2;font-size:.84rem;color:var(--ink);outline:none;transition:border-color .15s,background .15s;
 }
 .search-input:focus{border-color:var(--walnut);background:#fff}
-
-.sort-select{
-  padding:8px 11px;border:1px solid var(--line);border-radius:9px;
-  background:#fbf8f2;color:var(--walnut);font-size:.82rem;font-weight:700;outline:none;cursor:pointer;
-}
-.sort-select:focus{border-color:var(--walnut);background:#fff}
 
 .chip-grid{
   display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;
@@ -445,7 +438,7 @@ footer{
   .gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .book-card{min-height:236px;padding:14px}
   .chip-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .search-box,.sort-select{width:100%}
+  .filter-tools,.search-box{width:100%}
   .brand span{display:none}
   .comment-form-row{grid-template-columns:1fr}
 }
@@ -474,20 +467,9 @@ footer{
 <header class="hero">
   <div class="wrap hero-row">
     <div class="hero-main">
-      <div>
-        <h1><span class="hl">백독도서관</span></h1>
-        <p class="subtitle">독서동아리 백독클럽 회원이 추천하는 책 · 한 권을 깊이 읽고 사유하는 회원들을 위한 서가</p>
-      </div>
-      <div class="stats-strip">
-        <div class="stat-item">
-          <strong id="statCategories">-</strong>
-          <span>개의 서점 주제분류</span>
-        </div>
-        <div class="stat-item">
-          <strong id="statBooks">-</strong>
-          <span>권의 추천 도서</span>
-        </div>
-      </div>
+      <h1><span class="hl">백독도서관</span></h1>
+      <p class="subtitle">독서동아리 백독클럽 회원이 추천하는 책</p>
+      <p class="hero-desc">한 권을 깊이 읽고 사유하는 회원들을 위한 서가입니다. 마음을 움직인 책과 문장을 함께 나누어 보세요.</p>
     </div>
 
     <aside class="baekdok-card" aria-label="백독의 의미">
@@ -526,11 +508,6 @@ footer{
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
           <input class="search-input" id="searchInput" type="search" placeholder="책 제목, 닉네임, 주제 검색">
         </div>
-        <select class="sort-select" id="sortSelect" aria-label="정렬 기준">
-          <option value="latest">최신 등록순</option>
-          <option value="likes">좋아요 추천순</option>
-          <option value="comments">댓글 많은순</option>
-        </select>
       </div>
     </div>
 
@@ -617,7 +594,7 @@ footer{
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyU1o_UPgGWfgPKU2h66j75oG66uQpOQ_8t3YpLP-enluNUefjG2o8aBxTv4T6bRahMPQ/exec";
 const SHEET_ID = "1w4oh9pDKBHRIeDzhLkyUngnF_spWtOp6b7O1S4Fdo5A";
-const CACHE_KEY = "baekdok_books_cache_v10";
+const CACHE_KEY = "baekdok_books_cache_v11";
 const LIKES_COUNT_KEY = "baekdok_likes_total_v3";
 const LIKED_SET_KEY = "baekdok_liked_once_v3";
 const COMMENTS_KEY = "baekdok_comments_v2";
@@ -631,7 +608,7 @@ const BOOK_CATEGORIES = [
 
 let books = [];
 let bookIndexMap = new Map();
-let activeTab = "theme"; // "theme" | "commented" | "best"
+let activeTab = "theme"; // "theme" (최신 등록순) | "commented" (댓글 많은순) | "best" (좋아요 추천순)
 let selectedCategory = "";
 let activeCommentBookKey = "";
 let lastCommentSentAt = 0;
@@ -814,8 +791,6 @@ function switchTab(tab) {
   $("commentedBanner").style.display = tab === "commented" ? "flex" : "none";
   $("bestBanner").style.display = tab === "best" ? "flex" : "none";
 
-  if (tab === "best") $("sortSelect").value = "likes";
-  else if (tab === "commented") $("sortSelect").value = "comments";
   renderGallery();
 }
 
@@ -829,7 +804,6 @@ function renderThemeChips() {
 }
 
 function updateStatsAndSummary() {
-  const usedCats = new Set();
   const cohortCounts = new Map();
   let totalLikes = 0;
   let monthBooks = 0;
@@ -837,7 +811,6 @@ function updateStatsAndSummary() {
 
   for (let i = 0; i < books.length; i++) {
     const b = books[i];
-    usedCats.add(normalizeCategory(b.category || b.theme));
     const coh = normalizeCohort(b.cohort || b.generation || "");
     if (coh) cohortCounts.set(coh, (cohortCounts.get(coh) || 0) + 1);
     totalLikes += getLikeCount(b);
@@ -845,8 +818,6 @@ function updateStatsAndSummary() {
     if (created.startsWith(nowPrefix)) monthBooks += 1;
   }
 
-  $("statCategories").textContent = usedCats.size || BOOK_CATEGORIES.length;
-  $("statBooks").textContent = books.length;
   $("sumTotalLikes").textContent = `누적 좋아요: ${totalLikes}`;
   $("sumMonthBooks").textContent = `이번 달 등록: ${monthBooks}권`;
 
@@ -859,13 +830,20 @@ function updateStatsAndSummary() {
 }
 
 function sortBookList(list) {
-  const mode = activeTab === "best" ? "likes" : activeTab === "commented" ? "comments" : $("sortSelect").value;
   const copy = list.slice();
-  if (mode === "likes") {
-    return copy.sort((a, b) => getLikeCount(b) - getLikeCount(a));
+  if (activeTab === "best") {
+    return copy.sort((a, b) => {
+      const diff = getLikeCount(b) - getLikeCount(a);
+      if (diff !== 0) return diff;
+      return books.indexOf(b) - books.indexOf(a);
+    });
   }
-  if (mode === "comments") {
-    return copy.sort((a, b) => getCommentsForBook(b).length - getCommentsForBook(a).length);
+  if (activeTab === "commented") {
+    return copy.sort((a, b) => {
+      const diff = getCommentsForBook(b).length - getCommentsForBook(a).length;
+      if (diff !== 0) return diff;
+      return getLikeCount(b) - getLikeCount(a);
+    });
   }
   return copy.sort((a, b) => {
     const ta = Date.parse(a.createdAt || 0) || 0;
@@ -883,8 +861,8 @@ function renderGallery() {
   const hasFilter = Boolean(q || (isTheme && selectedCategory));
   $("clearBtn").style.display = hasFilter ? "inline-block" : "none";
 
-  if (isBest) $("listHeading").textContent = "백독 추천 도서 (좋아요 추천순)";
-  else if (isCommented) $("listHeading").textContent = "백독 인기 도서 (댓글 많은순)";
+  if (isBest) $("listHeading").textContent = "백독 추천 도서";
+  else if (isCommented) $("listHeading").textContent = "백독 인기 도서";
   else if (isTheme && selectedCategory) $("listHeading").textContent = `${selectedCategory} 서가`;
   else $("listHeading").textContent = "전체 추천 도서 갤러리";
 
@@ -1013,7 +991,7 @@ async function handleLike(key, btnEl) {
   } catch {}
 
   updateStatsAndSummary();
-  if (activeTab === "best" || $("sortSelect").value === "likes") {
+  if (activeTab === "best") {
     renderGallery();
   } else if (btnEl) {
     btnEl.classList.toggle("liked", nextLiked);
@@ -1037,7 +1015,7 @@ async function handleLike(key, btnEl) {
       localLikeTotals[key] = res.likes;
       localStorage.setItem(LIKES_COUNT_KEY, JSON.stringify(localLikeTotals));
       updateStatsAndSummary();
-      if (activeTab === "best" || $("sortSelect").value === "likes") renderGallery();
+      if (activeTab === "best") renderGallery();
       else if (btnEl) btnEl.querySelector(".like-num").textContent = res.likes;
     }
   } catch {} finally { pendingLikes.delete(key); }
@@ -1199,8 +1177,6 @@ $("themeContainer").addEventListener("click", e => {
   renderGallery();
 });
 
-$("sortSelect").addEventListener("change", renderGallery);
-
 $("galleryGrid").addEventListener("click", e => {
   const likeBtn = e.target.closest(".like-btn");
   if (likeBtn) { e.stopPropagation(); handleLike(likeBtn.dataset.likeKey, likeBtn); return; }
@@ -1231,7 +1207,6 @@ $("searchInput").addEventListener("input", () => {
 $("clearBtn").addEventListener("click", () => {
   $("searchInput").value = "";
   selectedCategory = "";
-  $("sortSelect").value = "latest";
   renderThemeChips();
   renderGallery();
 });
