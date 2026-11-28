@@ -94,16 +94,6 @@ label{font-size:.84rem;font-weight:800;color:var(--walnut)}
 }
 .kyobo-shortcut-btn:hover{background:#ece0c6;border-color:#bfa882}
 
-.cover-preview-box{
-  display:none;align-items:center;gap:12px;padding:10px;border-radius:10px;
-  background:#faf6ee;border:1px solid #e6dccb;margin-top:4px;
-}
-.cover-preview-box.show{display:flex}
-.cover-preview-box img{
-  width:56px;height:76px;object-fit:cover;border-radius:6px;border:1px solid #d8cbb4;flex:none;
-}
-.cover-preview-txt{font-size:.78rem;color:var(--muted)}
-
 .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:20px}
 .btn{
   padding:12px 22px;border:0;border-radius:10px;
@@ -190,15 +180,6 @@ footer{border-top:1px solid var(--line);background:#fffdf9;text-align:center;pad
         </div>
 
         <div class="row full">
-          <label for="coverUrl">책 표지 이미지 주소 (선택)</label>
-          <input class="field" id="coverUrl" type="url" placeholder="https://... (비워 두어도 교보문고·알라딘 링크의 상품코드를 바탕으로 표지 이미지를 자동 조회합니다)">
-          <div class="cover-preview-box" id="coverPreviewBox">
-            <img id="coverPreviewImg" alt="표지 미리보기">
-            <span class="cover-preview-txt">입력한 표지 이미지 미리보기입니다.</span>
-          </div>
-        </div>
-
-        <div class="row full">
           <div class="meta-line">
             <label for="description">백독 추천 이유 및 한줄 소감</label>
             <span class="hint" id="descCounter">0 / 300자</span>
@@ -234,12 +215,13 @@ footer{border-top:1px solid var(--line);background:#fffdf9;text-align:center;pad
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyU1o_UPgGWfgPKU2h66j75oG66uQpOQ_8t3YpLP-enluNUefjG2o8aBxTv4T6bRahMPQ/exec";
 const SHEET_ID = "1w4oh9pDKBHRIeDzhLkyUngnF_spWtOp6b7O1S4Fdo5A";
-const DRAFT_KEY = "baekdok_register_draft_v6";
-const CACHE_KEY = "baekdok_books_cache_v6";
+const DRAFT_KEY = "baekdok_register_draft_v9";
+const CACHE_KEY = "baekdok_books_cache_v9";
 
+// '종교/명상' 항목 삭제 완료
 const BOOK_CATEGORIES = [
   "소설/문학", "시/에세이", "인문/철학", "역사/문화", "사회/정치", "경제/경영",
-  "자기계발", "과학/수학", "IT/컴퓨터", "예술/대중문화", "종교/명상", "기타/교양"
+  "자기계발", "과학/수학", "IT/컴퓨터", "예술/대중문화", "기타/교양"
 ];
 
 const COHORTS = [
@@ -344,18 +326,6 @@ function updateCounter() {
   $("descCounter").textContent = `${len} / 300자`;
 }
 
-function updateCoverPreview() {
-  const raw = $("coverUrl").value.trim();
-  const valid = validBookURL(raw);
-  if (valid) {
-    $("coverPreviewImg").src = valid;
-    $("coverPreviewBox").classList.add("show");
-  } else {
-    $("coverPreviewImg").removeAttribute("src");
-    $("coverPreviewBox").classList.remove("show");
-  }
-}
-
 let draftTimer = null;
 function saveDraft() {
   clearTimeout(draftTimer);
@@ -367,7 +337,6 @@ function saveDraft() {
         category: $("category").value,
         title: $("title").value,
         bookUrl: $("bookUrl").value,
-        coverUrl: $("coverUrl").value,
         description: $("description").value
       }));
     } catch {}
@@ -385,10 +354,8 @@ function restoreDraft() {
     if (d.category) $("category").value = d.category;
     if (d.title) $("title").value = d.title;
     if (d.bookUrl) $("bookUrl").value = d.bookUrl;
-    if (d.coverUrl) $("coverUrl").value = d.coverUrl;
     if (d.description) $("description").value = d.description;
     updateCounter();
-    updateCoverPreview();
     checkDuplicate();
   } catch {}
 }
@@ -424,15 +391,13 @@ $("clearDraftBtn").addEventListener("click", () => {
   try { localStorage.removeItem(DRAFT_KEY); } catch {}
   $("submitForm").reset();
   updateCounter();
-  updateCoverPreview();
   checkDuplicate();
   $("submitStatus").textContent = "임시저장 내용을 초기화했습니다.";
 });
 
-["cohort", "nickname", "category", "title", "bookUrl", "coverUrl", "description"].forEach(id => {
+["cohort", "nickname", "category", "title", "bookUrl", "description"].forEach(id => {
   $(id).addEventListener("input", () => {
     if (id === "description") updateCounter();
-    if (id === "coverUrl") updateCoverPreview();
     if (id === "title" || id === "bookUrl") checkDuplicate();
     saveDraft();
   });
@@ -446,7 +411,6 @@ $("submitForm").onsubmit = async e => {
   const status = $("submitStatus");
   const btn = $("submitBtn");
   const bookUrl = validBookURL($("bookUrl").value.trim());
-  const coverUrl = validBookURL($("coverUrl").value.trim()) || "";
 
   if (!bookUrl) {
     status.textContent = "올바른 웹 링크(https://... 또는 http://...)를 입력해 주세요.";
@@ -464,8 +428,7 @@ $("submitForm").onsubmit = async e => {
     description: $("description").value.trim(),
     bookUrl,
     kyoboUrl: bookUrl,
-    url: bookUrl,
-    coverUrl
+    url: bookUrl
   };
 
   btn.disabled = true;
@@ -477,7 +440,6 @@ $("submitForm").onsubmit = async e => {
     try { localStorage.removeItem(DRAFT_KEY); } catch {}
     $("submitForm").reset();
     updateCounter();
-    updateCoverPreview();
     checkDuplicate();
     status.textContent = "✓ 등록 완료! 백독도서관 갤러리에서 확인해 보세요.";
   } catch (err) {
