@@ -102,7 +102,7 @@ button,input,select{font:inherit}
 .stat-item strong{display:block;font-size:1.4rem;font-weight:900;color:var(--walnut);line-height:1.1}
 .stat-item span{font-size:.75rem;color:var(--muted);font-weight:600}
 
-/* 우측 백독 소개 카드: 튀지 않고 서가 분위기에 자연스럽게 녹아드는 디자인 */
+/* 우측 백독 소개 카드: 서가 분위기에 자연스럽게 녹아드는 디자인 */
 .baekdok-card{
   background:#faf6ed;
   color:var(--ink);
@@ -163,12 +163,6 @@ button,input,select{font:inherit}
   background:var(--walnut);border-radius:2px;
 }
 .filter-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sort-select{
-  padding:7px 10px;border:1px solid var(--line);border-radius:9px;
-  background:#fbf8f2;color:var(--walnut);font-size:.82rem;font-weight:700;outline:none;cursor:pointer;
-}
-.sort-select:focus{border-color:var(--walnut);background:#fff}
-
 .search-box{position:relative;width:min(260px,100%)}
 .search-box svg{
   position:absolute;left:11px;top:50%;transform:translateY(-50%);
@@ -180,6 +174,12 @@ button,input,select{font:inherit}
   background:#fbf8f2;font-size:.84rem;color:var(--ink);outline:none;transition:border-color .15s,background .15s;
 }
 .search-input:focus{border-color:var(--walnut);background:#fff}
+
+.sort-select{
+  padding:8px 11px;border:1px solid var(--line);border-radius:9px;
+  background:#fbf8f2;color:var(--walnut);font-size:.82rem;font-weight:700;outline:none;cursor:pointer;
+}
+.sort-select:focus{border-color:var(--walnut);background:#fff}
 
 .chip-grid{
   display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;
@@ -517,36 +517,36 @@ footer{
   <section class="filter-panel" aria-label="도서 분류 및 검색">
     <div class="filter-head">
       <div class="tabs" role="tablist">
-        <button type="button" class="tab-btn active" id="tabTheme" onclick="switchTab('theme')">주제관 (서점 분류)</button>
-        <button type="button" class="tab-btn" id="tabBest" onclick="switchTab('best')">베스트셀러관</button>
-        <button type="button" class="tab-btn" id="tabCommented" onclick="switchTab('commented')">댓글 많은 도서관</button>
+        <button type="button" class="tab-btn active" id="tabTheme" onclick="switchTab('theme')">주제별 도서</button>
+        <button type="button" class="tab-btn" id="tabCommented" onclick="switchTab('commented')">백독 인기 도서</button>
+        <button type="button" class="tab-btn" id="tabBest" onclick="switchTab('best')">백독 추천 도서</button>
       </div>
       <div class="filter-tools">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input class="search-input" id="searchInput" type="search" placeholder="책 제목, 닉네임, 주제 검색">
+        </div>
         <select class="sort-select" id="sortSelect" aria-label="정렬 기준">
           <option value="latest">최신 등록순</option>
           <option value="likes">좋아요 추천순</option>
           <option value="comments">댓글 많은순</option>
         </select>
-        <div class="search-box">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input class="search-input" id="searchInput" type="search" placeholder="책 제목, 닉네임, 주제 검색">
-        </div>
       </div>
     </div>
 
     <div class="chip-grid" id="themeContainer"></div>
-    <div class="hall-banner best" id="bestBanner" style="display:none">
-      <span><b>♥ 좋아요 추천순</b>으로 정렬되는 베스트셀러관입니다. (좋아요 버튼을 다시 누르면 추천이 취소됩니다)</span>
-    </div>
     <div class="hall-banner" id="commentedBanner" style="display:none">
-      <span><b>💬 댓글 많은 도서관</b>입니다. 회원들의 댓글과 감상이 많이 달린 도서를 순서대로 모아 볼 수 있습니다.</span>
+      <span><b>💬 백독 인기 도서</b>입니다. 회원들의 댓글과 감상이 많이 달린 도서를 순서대로 모아 볼 수 있습니다.</span>
+    </div>
+    <div class="hall-banner best" id="bestBanner" style="display:none">
+      <span><b>♥ 백독 추천 도서</b>입니다. 좋아요 추천순으로 정렬되며, 좋아요 버튼을 다시 누르면 추천이 취소됩니다.</span>
     </div>
   </section>
 
   <section id="gallery">
     <div class="list-bar">
       <div class="list-title">
-        <h2 id="listHeading">전체 추천 도서</h2>
+        <h2 id="listHeading">전체 추천 도서 갤러리</h2>
         <span id="listCount">0권</span>
         <button type="button" class="reset-link" id="clearBtn" style="display:none">필터 초기화 ✕</button>
       </div>
@@ -559,7 +559,7 @@ footer{
   <section class="cta">
     <div>
       <h3>백독클럽 회원님의 추천 도서를 서가에 꽂아 주세요!</h3>
-      <p>개인정보 보호를 위해 닉네임과 동아리 기수(또는 두부쌤), 도서 링크를 입력해 등록할 수 있습니다.</p>
+      <p>개인정보 보호를 위해 닉네임과 동아리 기수(또는 선생님), 도서 링크를 입력해 등록할 수 있습니다.</p>
     </div>
     <a class="reg-btn" href="register.html">추천 도서 등록하러 가기 ↗</a>
   </section>
@@ -617,56 +617,21 @@ footer{
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyU1o_UPgGWfgPKU2h66j75oG66uQpOQ_8t3YpLP-enluNUefjG2o8aBxTv4T6bRahMPQ/exec";
 const SHEET_ID = "1w4oh9pDKBHRIeDzhLkyUngnF_spWtOp6b7O1S4Fdo5A";
-const CACHE_KEY = "baekdok_books_cache_v9";
+const CACHE_KEY = "baekdok_books_cache_v10";
 const LIKES_COUNT_KEY = "baekdok_likes_total_v3";
 const LIKED_SET_KEY = "baekdok_liked_once_v3";
 const COMMENTS_KEY = "baekdok_comments_v2";
 const VOTER_ID_KEY = "baekdok_voter_uid_v1";
 const COMMENT_COOLDOWN_MS = 12000;
 
-// '종교/명상' 항목 삭제 완료
 const BOOK_CATEGORIES = [
   "소설/문학", "시/에세이", "인문/철학", "역사/문화", "사회/정치", "경제/경영",
   "자기계발", "과학/수학", "IT/컴퓨터", "예술/대중문화", "기타/교양"
 ];
 
-const SAMPLE_BOOKS = [
-  {
-    id: "sample-1", cohort: "42기", student: "책벌레선비", category: "인문/철학",
-    title: "백독의 지혜와 사유의 힘",
-    description: "수박 겉핥기가 아닌 한 구절을 백 번 새기며 읽는 정독의 본질을 짚어 준 책.",
-    bookUrl: "https://product.kyobobook.co.kr/", likes: 18, createdAt: "2026-11-05",
-    comments: [{ nick: "새벽책장", text: "정독의 기준을 다시 세우게 해 준 책이에요.", date: "2026.11.06" }]
-  },
-  {
-    id: "sample-2", cohort: "45기", student: "새벽책장", category: "소설/문학",
-    title: "어린 시절의 서재와 계절의 기록",
-    description: "인물의 내면 변화와 계절의 감각이 섬세하게 얽혀 여러 번 다시 읽게 된 소설.",
-    bookUrl: "https://product.kyobobook.co.kr/", likes: 24, createdAt: "2026-11-12",
-    comments: [
-      { nick: "책벌레선비", text: "계절 묘사가 참 따뜻하네요.", date: "2026.11.13" },
-      { nick: "별빛노트", text: "두 번째 읽을 때 복선이 더 잘 보여요.", date: "2026.11.14" }
-    ]
-  },
-  {
-    id: "sample-3", cohort: "두부쌤", student: "훈민정음지기", category: "역사/문화",
-    title: "세종, 말과 글로 백성을 품다",
-    description: "백성을 향한 깊은 성찰과 탐구 정신이 어떻게 독서와 집필로 이어졌는지 살펴본 역사서.",
-    bookUrl: "https://product.kyobobook.co.kr/", likes: 31, createdAt: "2026-11-18",
-    comments: []
-  },
-  {
-    id: "sample-4", cohort: "51기", student: "별빛노트", category: "과학/수학",
-    title: "질문하는 과학자의 노트",
-    description: "어려운 과학 개념을 일상 속 질문으로 풀어내어 문과생도 즐겁게 완독한 교양서.",
-    bookUrl: "https://product.kyobobook.co.kr/", likes: 12, createdAt: "2026-11-24",
-    comments: []
-  }
-];
-
 let books = [];
 let bookIndexMap = new Map();
-let activeTab = "theme"; // "theme" | "best" | "commented"
+let activeTab = "theme"; // "theme" | "commented" | "best"
 let selectedCategory = "";
 let activeCommentBookKey = "";
 let lastCommentSentAt = 0;
@@ -741,7 +706,7 @@ function normalizeCategory(raw) {
 function normalizeCohort(raw) {
   const s = String(raw ?? "").trim();
   if (!s) return "";
-  if (s === "두부쌤") return "두부쌤";
+  if (s === "선생님" || s === "두부쌤") return "선생님";
   const match = s.match(/(39|4\d|5[0-9])기?/);
   return match ? `${match[1]}기` : s;
 }
@@ -842,12 +807,12 @@ async function requestAPI(params) {
 function switchTab(tab) {
   activeTab = tab;
   $("tabTheme").classList.toggle("active", tab === "theme");
-  $("tabBest").classList.toggle("active", tab === "best");
   $("tabCommented").classList.toggle("active", tab === "commented");
+  $("tabBest").classList.toggle("active", tab === "best");
 
   $("themeContainer").style.display = tab === "theme" ? "grid" : "none";
-  $("bestBanner").style.display = tab === "best" ? "flex" : "none";
   $("commentedBanner").style.display = tab === "commented" ? "flex" : "none";
+  $("bestBanner").style.display = tab === "best" ? "flex" : "none";
 
   if (tab === "best") $("sortSelect").value = "likes";
   else if (tab === "commented") $("sortSelect").value = "comments";
@@ -918,8 +883,8 @@ function renderGallery() {
   const hasFilter = Boolean(q || (isTheme && selectedCategory));
   $("clearBtn").style.display = hasFilter ? "inline-block" : "none";
 
-  if (isBest) $("listHeading").textContent = "베스트셀러관 (좋아요 추천순)";
-  else if (isCommented) $("listHeading").textContent = "댓글 많은 도서관";
+  if (isBest) $("listHeading").textContent = "백독 추천 도서 (좋아요 추천순)";
+  else if (isCommented) $("listHeading").textContent = "백독 인기 도서 (댓글 많은순)";
   else if (isTheme && selectedCategory) $("listHeading").textContent = `${selectedCategory} 서가`;
   else $("listHeading").textContent = "전체 추천 도서 갤러리";
 
@@ -942,7 +907,10 @@ function renderGallery() {
   $("listCount").textContent = `${list.length}권`;
 
   if (!list.length) {
-    $("galleryGrid").innerHTML = `<div class="empty">선택한 조건에 맞는 추천 도서가 아직 없습니다. 다른 주제를 둘러보거나 첫 번째 도서를 추천해 보세요!</div>`;
+    const emptyMsg = books.length
+      ? "선택한 조건에 맞는 추천 도서가 아직 없습니다."
+      : "아직 등록된 추천 도서가 없습니다. 우측 상단 ‘추천 도서 등록’ 버튼에서 첫 번째 추천 도서를 등록해 보세요!";
+    $("galleryGrid").innerHTML = `<div class="empty">${emptyMsg}</div>`;
     return;
   }
 
@@ -958,7 +926,7 @@ function renderGallery() {
     const liked = isLikedByUser(b);
     const comments = getCommentsForBook(b);
     const rankTag = isBest
-      ? `<span class="rank-tag">좋아요 ${idx + 1}위</span>`
+      ? `<span class="rank-tag">추천 ${idx + 1}위</span>`
       : isCommented
         ? `<span class="rank-tag">댓글 ${comments.length}개</span>`
         : "";
@@ -1183,7 +1151,7 @@ async function loadBooks() {
     const cached = localStorage.getItem(CACHE_KEY);
     if (cached) {
       const parsed = JSON.parse(cached);
-      if (Array.isArray(parsed) && parsed.length) {
+      if (Array.isArray(parsed)) {
         books = parsed;
         rebuildBookMap();
         updateStatsAndSummary();
@@ -1194,7 +1162,7 @@ async function loadBooks() {
   } catch {}
 
   if (!renderedFromCache) {
-    books = SAMPLE_BOOKS.slice();
+    books = [];
     rebuildBookMap();
     updateStatsAndSummary();
     renderGallery();
@@ -1202,7 +1170,7 @@ async function loadBooks() {
 
   try {
     const data = await requestAPI({ action: "list" });
-    if (data && data.ok && Array.isArray(data.books) && data.books.length) {
+    if (data && data.ok && Array.isArray(data.books)) {
       books = data.books;
       rebuildBookMap();
       for (let i = 0; i < data.books.length; i++) {
