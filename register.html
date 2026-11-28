@@ -132,7 +132,7 @@ footer{border-top:1px solid var(--line);background:#fffdf9;text-align:center;pad
   <div class="wrap">
     <p class="eyebrow">독서동아리 백독클럽(百讀 Club)</p>
     <h1>추천 도서 <span class="hl">등록하기</span></h1>
-    <p>개인정보 보호를 위해 성명 대신 닉네임을 사용하고, 학년·반 대신 동아리 기수(39기~59기 또는 두부쌤)를 선택해 주세요.</p>
+    <p>개인정보 보호를 위해 성명 대신 닉네임을 사용하고, 학년·반 대신 동아리 기수(39기~59기 또는 선생님)를 선택해 주세요.</p>
   </div>
 </header>
 
@@ -141,11 +141,11 @@ footer{border-top:1px solid var(--line);background:#fffdf9;text-align:center;pad
     <form id="submitForm">
       <div class="grid">
         <div class="row">
-          <label for="cohort">동아리 기수 (39기~59기, 두부쌤) *</label>
+          <label for="cohort">동아리 기수 *</label>
           <select class="field" id="cohort" required>
             <option value="">기수 또는 구분 선택</option>
           </select>
-          <span class="hint">39기(2011년 입학)~59기(2031년 입학) 및 ‘두부쌤’을 선택할 수 있습니다.</span>
+          <span class="hint">39기(2011년 입학)~59기(2031년 입학) 및 ‘선생님’을 선택할 수 있습니다.</span>
         </div>
 
         <div class="row">
@@ -155,7 +155,7 @@ footer{border-top:1px solid var(--line);background:#fffdf9;text-align:center;pad
         </div>
 
         <div class="row">
-          <label for="category">서점 책 분류 (주제관) *</label>
+          <label for="category">주제별 도서 *</label>
           <select class="field" id="category" required>
             <option value="">주제 분류 선택</option>
           </select>
@@ -215,10 +215,9 @@ footer{border-top:1px solid var(--line);background:#fffdf9;text-align:center;pad
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyU1o_UPgGWfgPKU2h66j75oG66uQpOQ_8t3YpLP-enluNUefjG2o8aBxTv4T6bRahMPQ/exec";
 const SHEET_ID = "1w4oh9pDKBHRIeDzhLkyUngnF_spWtOp6b7O1S4Fdo5A";
-const DRAFT_KEY = "baekdok_register_draft_v9";
-const CACHE_KEY = "baekdok_books_cache_v9";
+const DRAFT_KEY = "baekdok_register_draft_v10";
+const CACHE_KEY = "baekdok_books_cache_v10";
 
-// '종교/명상' 항목 삭제 완료
 const BOOK_CATEGORIES = [
   "소설/문학", "시/에세이", "인문/철학", "역사/문화", "사회/정치", "경제/경영",
   "자기계발", "과학/수학", "IT/컴퓨터", "예술/대중문화", "기타/교양"
@@ -230,7 +229,7 @@ const COHORTS = [
     const year = 2011 + i;
     return { value: `${gen}기`, text: `${gen}기 (${year}년 입학)` };
   }),
-  { value: "두부쌤", text: "두부쌤" }
+  { value: "선생님", text: "선생님" }
 ];
 
 const $ = id => document.getElementById(id);
@@ -349,7 +348,7 @@ function restoreDraft() {
     if (!raw) return;
     const d = JSON.parse(raw);
     if (!d) return;
-    if (d.cohort) $("cohort").value = d.cohort;
+    if (d.cohort) $("cohort").value = d.cohort === "두부쌤" ? "선생님" : d.cohort;
     if (d.nickname) $("nickname").value = d.nickname;
     if (d.category) $("category").value = d.category;
     if (d.title) $("title").value = d.title;
