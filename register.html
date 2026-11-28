@@ -142,7 +142,7 @@ footer{border-top:1px solid var(--line);background:#fffdf9;text-align:center;pad
   <div class="wrap">
     <p class="eyebrow">독서동아리 백독클럽(百讀 Club)</p>
     <h1>추천 도서 <span class="hl">등록하기</span></h1>
-    <p>개인정보 보호를 위해 성명 대신 닉네임을 사용하고, 학년·반 대신 동아리 기수(39기~59기)를 선택해 주세요.</p>
+    <p>개인정보 보호를 위해 성명 대신 닉네임을 사용하고, 학년·반 대신 동아리 기수(39기~59기 또는 두부쌤)를 선택해 주세요.</p>
   </div>
 </header>
 
@@ -151,11 +151,11 @@ footer{border-top:1px solid var(--line);background:#fffdf9;text-align:center;pad
     <form id="submitForm">
       <div class="grid">
         <div class="row">
-          <label for="cohort">동아리 기수 (39기~59기) *</label>
+          <label for="cohort">동아리 기수 (39기~59기, 두부쌤) *</label>
           <select class="field" id="cohort" required>
-            <option value="">기수 선택</option>
+            <option value="">기수 또는 구분 선택</option>
           </select>
-          <span class="hint">39기(2011년 입학)부터 59기(2031년 입학)까지 선택할 수 있습니다.</span>
+          <span class="hint">39기(2011년 입학)~59기(2031년 입학) 및 ‘두부쌤’을 선택할 수 있습니다.</span>
         </div>
 
         <div class="row">
@@ -191,7 +191,7 @@ footer{border-top:1px solid var(--line);background:#fffdf9;text-align:center;pad
 
         <div class="row full">
           <label for="coverUrl">책 표지 이미지 주소 (선택)</label>
-          <input class="field" id="coverUrl" type="url" placeholder="https://... (책 표지 이미지 URL을 넣으면 카드에 표지가 표시됩니다)">
+          <input class="field" id="coverUrl" type="url" placeholder="https://... (비워 두어도 교보문고·알라딘 링크의 상품코드를 바탕으로 표지 이미지를 자동 조회합니다)">
           <div class="cover-preview-box" id="coverPreviewBox">
             <img id="coverPreviewImg" alt="표지 미리보기">
             <span class="cover-preview-txt">입력한 표지 이미지 미리보기입니다.</span>
@@ -234,19 +234,22 @@ footer{border-top:1px solid var(--line);background:#fffdf9;text-align:center;pad
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyU1o_UPgGWfgPKU2h66j75oG66uQpOQ_8t3YpLP-enluNUefjG2o8aBxTv4T6bRahMPQ/exec";
 const SHEET_ID = "1w4oh9pDKBHRIeDzhLkyUngnF_spWtOp6b7O1S4Fdo5A";
-const DRAFT_KEY = "baekdok_register_draft_v5";
-const CACHE_KEY = "baekdok_books_cache_v5";
+const DRAFT_KEY = "baekdok_register_draft_v6";
+const CACHE_KEY = "baekdok_books_cache_v6";
 
 const BOOK_CATEGORIES = [
   "소설/문학", "시/에세이", "인문/철학", "역사/문화", "사회/정치", "경제/경영",
   "자기계발", "과학/수학", "IT/컴퓨터", "예술/대중문화", "종교/명상", "기타/교양"
 ];
 
-const COHORTS = Array.from({ length: 21 }, (_, i) => {
-  const gen = 39 + i;
-  const year = 2011 + i;
-  return { value: `${gen}기`, text: `${gen}기 (${year}년 입학)` };
-});
+const COHORTS = [
+  ...Array.from({ length: 21 }, (_, i) => {
+    const gen = 39 + i;
+    const year = 2011 + i;
+    return { value: `${gen}기`, text: `${gen}기 (${year}년 입학)` };
+  }),
+  { value: "두부쌤", text: "두부쌤" }
+];
 
 const $ = id => document.getElementById(id);
 
