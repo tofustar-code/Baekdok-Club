@@ -326,6 +326,8 @@ button,input,select{font:inherit}
   cursor:pointer;transition:all .14s;flex:none;
 }
 .comment-btn:hover{background:#efe5d2;border-color:#c6b496}
+.learning-card-btn{width:100%;min-height:36px;margin-top:9px;padding:7px 10px;border:1px solid #bca98a;border-radius:9px;background:#f7f0e3;color:var(--walnut);font-size:.78rem;font-weight:900;cursor:pointer}
+.learning-card-btn:hover{background:#eee2cc;border-color:#a88d65}
 .comment-num{
   display:inline-block;min-width:18px;padding:1px 5px;border-radius:999px;
   background:#ebe1cf;color:var(--walnut);font-size:.7rem;font-weight:900;text-align:center;
@@ -442,6 +444,7 @@ footer{
 .learning-field label{font-size:.82rem;font-weight:900;color:var(--walnut)}
 .learning-field textarea,.learning-field input{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit;font-size:.84rem;background:#fff}
 .learning-field textarea{min-height:130px;resize:vertical;line-height:1.6}
+.learning-field textarea[readonly]{min-height:105px;background:#f8f5ee;color:#55483a}
 .learning-actions{display:flex;gap:8px;flex-wrap:wrap}
 .learning-actions button{border:1px solid #d6c7ae;background:#f8f3e8;color:var(--walnut);padding:9px 13px;border-radius:9px;font-size:.8rem;font-weight:900;cursor:pointer}
 .learning-actions .primary{background:var(--walnut);color:white;border-color:var(--walnut)}
@@ -633,9 +636,10 @@ footer{
    </div>
    <div class="learning-field"><label for="learningSource">도서 소개 및 나의 메모 (ChatGPT 요청에 반영)</label><textarea id="learningSource" placeholder="도서의 핵심 내용, 인상 깊은 부분, 추천 이유 등을 입력하세요. 상세할수록 학습자료의 품질이 좋아집니다."></textarea></div>
    <div class="learning-actions">
-    <button type="button" class="primary" id="copyLearningPrompt">ChatGPT 요청문 복사</button>
-    <button type="button" id="openChatGPT">ChatGPT 열기 ↗</button>
+    <button type="button" class="primary" id="copyLearningPrompt">ChatGPT 요청문 만들기·복사</button>
+    <button type="button" id="openChatGPT">요청문 복사 후 ChatGPT 열기 ↗</button>
    </div>
+   <div class="learning-field"><label for="learningPromptPreview">ChatGPT 요청문 (필요하면 직접 복사)</label><textarea id="learningPromptPreview" readonly placeholder="자료 유형을 선택하고 요청문 만들기 버튼을 눌러 주세요."></textarea></div>
    <div class="learning-field"><label for="learningContent">ChatGPT가 만든 결과 붙여넣기</label><textarea id="learningContent" placeholder="ChatGPT의 답변을 여기에 붙여넣으세요. 캐러셀은 슬라이드 사이에 --- 를 넣으면 여러 장으로 나뉩니다."></textarea></div>
    <div class="learning-actions">
     <button type="button" class="primary" id="makeLearningPreview">자료 미리보기 만들기</button>
@@ -999,6 +1003,7 @@ function renderGallery() {
             <span class="comment-num">${comments.length}</span>
           </button>
         </div>
+        <button type="button" class="learning-card-btn" data-learning-key="${esc(key)}">✦ 이 도서로 학습자료 만들기</button>
       </article>
     `;
   }).join("");
@@ -1204,6 +1209,9 @@ function openLearningStudio(key){
  learningBook=book;
  $("learningBookLine").textContent=`${book.title||"도서"} · ${normalizeCategory(book.category||book.theme)} · ${book.student||"백독회원"} 추천`;
  $("learningSource").value=book.description||"";
+ learningKind="carousel";
+ document.querySelectorAll(".learning-type").forEach(x=>x.classList.toggle("active",x.dataset.kind===learningKind));
+ $("learningPromptPreview").value="";
  $("learningContent").value="";
  $("learningPreview").innerHTML="";
  $("learningStatus").textContent="";
@@ -1218,6 +1226,7 @@ $("learningModal").addEventListener("click",e=>{if(e.target===$("learningModal")
 $("learningTypes").addEventListener("click",e=>{
  const btn=e.target.closest("[data-kind]");if(!btn)return;
  learningKind=btn.dataset.kind;
+ $("learningPromptPreview").value="";
  document.querySelectorAll(".learning-type").forEach(x=>x.classList.toggle("active",x===btn));
  $("learningPreview").innerHTML="";learningPages=[];
  $("downloadLearningImages").disabled=true;$("downloadLearningPDF").disabled=true;
@@ -1226,12 +1235,24 @@ function makeLearningPrompt(){
  const type=LEARNING_TYPES[learningKind], b=learningBook||{};
  return `너는 중학생 대상 독서·학습 콘텐츠 디자이너야. 다음 도서를 바탕으로 ${type.name}을 한국어로 만들어 줘.\n\n도서명: ${b.title||""}\n분야: ${normalizeCategory(b.category||b.theme)}\n추천 이유/도서 소개: ${$("learningSource").value.trim()||b.description||"제공된 정보 없음"}\n\n제작 지침: ${type.guide}.\n- 중학생이 이해하기 쉬운 정확하고 간결한 표현을 사용해.\n- 책에 없는 사실이나 인용문을 지어내지 말고, 불확실한 내용은 표시해.\n- 저작권 보호를 위해 책의 문장을 길게 복제하지 말고 핵심을 자기 말로 요약해.\n- 시각 자료로 옮기기 쉽도록 제목과 내용을 명확히 구분해.\n- 캐러셀/컷 만화/플래시카드는 각 장 또는 카드 사이에 --- 를 넣어 구분해.\n- 결과에는 제작 안내나 서론 없이 완성된 학습자료만 출력해.`;
 }
-$("copyLearningPrompt").addEventListener("click",async()=>{
+async function prepareLearningPrompt(openChat=false){
  const prompt=makeLearningPrompt();
- try{await navigator.clipboard.writeText(prompt);$("learningStatus").textContent="요청문을 복사했습니다. ChatGPT에 붙여넣어 주세요."}
- catch{$("learningStatus").textContent="클립보드 접근이 제한되었습니다. 아래 버튼으로 ChatGPT를 열고 요청문을 직접 복사해 주세요.";window.prompt("ChatGPT 요청문을 복사하세요.",prompt)}
-});
-$("openChatGPT").addEventListener("click",()=>window.open("https://chatgpt.com/","_blank","noopener,noreferrer"));
+ $("learningPromptPreview").value=prompt;
+ // Open synchronously from the click to avoid popup blockers.
+ const chatWindow=openChat?window.open("https://chatgpt.com/","_blank"):null;
+ if(chatWindow)chatWindow.opener=null;
+ try{
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(prompt);$("learningStatus").textContent=openChat?"요청문을 복사하고 ChatGPT를 열었습니다. ChatGPT 입력창에 붙여넣어 주세요.":"요청문을 복사했습니다. ChatGPT에 붙여넣어 주세요.";}
+  else{
+   $("learningPromptPreview").focus();$("learningPromptPreview").select();
+   const copied=document.execCommand&&document.execCommand("copy");
+   $("learningStatus").textContent=copied?"요청문을 복사했습니다.":"요청문이 아래 칸에 표시되었습니다. 전체 선택 후 복사해 주세요.";
+  }
+ }catch(err){$("learningPromptPreview").focus();$("learningPromptPreview").select();$("learningStatus").textContent="클립보드 접근이 제한되었습니다. 아래 요청문 칸을 직접 복사해 주세요.";}
+ if(openChat&&!chatWindow)$("learningStatus").textContent+=" 팝업이 차단되었다면 ChatGPT 열기 버튼을 다시 눌러 주세요.";
+}
+$("copyLearningPrompt").addEventListener("click",()=>prepareLearningPrompt(false));
+$("openChatGPT").addEventListener("click",()=>prepareLearningPrompt(true));
 function svgEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]))}
 function wrapText(text,max=25){
  const out=[];String(text).split(/\n/).forEach(line=>{
@@ -1241,14 +1262,29 @@ function wrapText(text,max=25){
  });return out;
 }
 function splitLearningPages(raw){
- let parts=raw.split(/\n\s*---+\s*\n/g).map(x=>x.trim()).filter(Boolean);
- if(parts.length===1){
-  const lines=raw.split(/\n/).map(x=>x.trim()).filter(Boolean), chunks=[];
-  for(let i=0;i<lines.length;i+=7)chunks.push(lines.slice(i,i+7).join("\n"));
-  parts=chunks.length?chunks:[raw.trim()];
+ const normalized=String(raw||"").replace(/\r/g,"").trim();
+ if(!normalized)return [];
+ // Mind maps and handwritten notes are designed as one coherent sheet.
+ if(learningKind==="mindmap"||learningKind==="notes")return [normalized];
+ const explicit=normalized.split(/^\s*---+\s*$/gm).map(x=>x.trim()).filter(Boolean);
+ if(explicit.length>1)return explicit.slice(0,24);
+ // If ChatGPT omitted separators, use semantic headings where possible.
+ const lines=normalized.split("\n").map(x=>x.trim()).filter(Boolean);
+ const headingPattern=learningKind==="comics"? /^(?:#{1,6}\s*)?(?:\d+\s*컷|컷\s*\d+|장면\s*\d+)/i
+  :learningKind==="flashcards"? /^(?:#{1,6}\s*)?(?:카드\s*\d+|\d+번\s*카드)/i
+  : /^(?:#{1,6}\s*)?(?:슬라이드\s*\d+|\d+\s*장)/i;
+ const chunks=[];let current=[];
+ for(const line of lines){
+  if(headingPattern.test(line)&&current.length){chunks.push(current.join("\n"));current=[];}
+  current.push(line);
  }
- return parts.slice(0,24);
+ if(current.length)chunks.push(current.join("\n"));
+ if(chunks.length>1)return chunks.slice(0,24);
+ const groupSize=learningKind==="flashcards"?4:learningKind==="comics"?4:7;
+ const fallback=[];for(let i=0;i<lines.length;i+=groupSize)fallback.push(lines.slice(i,i+groupSize).join("\n"));
+ return (fallback.length?fallback:[normalized]).slice(0,24);
 }
+
 function buildLearningSvg(text,index,total){
  const title=learningBook?.title||"백독 학습자료", kind=LEARNING_TYPES[learningKind].name;
  const bg=learningKind==="notes"?"#fffdf4":learningKind==="flashcards"?"#f8f2e6":"#fffdf9";
@@ -1264,7 +1300,8 @@ function buildLearningSvg(text,index,total){
   content=`<circle cx="${cx}" cy="${cy}" r="145" fill="#3b281c"/><text x="${cx}" y="${cy-10}" text-anchor="middle" font-size="34" font-weight="800" fill="#fff">${svgEsc(heading.slice(0,18))}</text><text x="${cx}" y="${cy+38}" text-anchor="middle" font-size="21" fill="#f5e8d2">중심 개념</text>`+
   branches.map((v,i)=>{const angle=(-Math.PI/2)+(Math.PI*2*i/Math.max(branches.length,1)),x=cx+390*Math.cos(angle),y=cy+390*Math.sin(angle);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#b88b4c" stroke-width="8"/><rect x="${x-175}" y="${y-75}" width="350" height="150" rx="24" fill="${["#e9f0e5","#f6ead7","#e7edf4","#f3e5e8","#eee8f5","#e7efed"][i%6]}" stroke="#cbb899" stroke-width="3"/>${wrapText(v,18).slice(0,3).map((l,j)=>`<text x="${x}" y="${y-8+(j-1)*30}" text-anchor="middle" font-size="23" font-weight="700" fill="#30271f">${svgEsc(l)}</text>`).join("")}`}).join("");
  }else if(learningKind==="flashcards"){
-  const front=body.filter(x=>/^(앞면|질문|단어)[:：]/.test(x)), back=body.filter(x=>/^(뒷면|답|뜻)[:：]/.test(x));
+  const cleanCardLine=x=>String(x).replace(/^\s*(?:[-*•]\s*)?(?:\*\*)?/,"").replace(/(?:\*\*)?\s*$/ ,"").trim();
+  const front=body.map(cleanCardLine).filter(x=>/^(앞면|질문|단어)[:：]/.test(x)), back=body.map(cleanCardLine).filter(x=>/^(뒷면|답|뜻)[:：]/.test(x));
   content=`<rect x="110" y="390" width="980" height="650" rx="34" fill="#f8f0df" stroke="#c8b28d" stroke-width="5"/>`+
    `<text x="600" y="500" text-anchor="middle" font-size="28" fill="#9b713d">앞면 · 질문 / 단어</text>`+
    wrapText((front[0]||heading).replace(/^(앞면|질문|단어)[:：]\s*/,""),22).slice(0,5).map((l,j)=>`<text x="600" y="${650+j*55}" text-anchor="middle" font-size="38" font-weight="800" fill="#30271f">${svgEsc(l)}</text>`).join("")+
@@ -1289,6 +1326,10 @@ async function svgToCanvas(svg){
  try{const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});const c=document.createElement("canvas");c.width=1200;c.height=1600;c.getContext("2d").drawImage(img,0,0);return c}
  finally{URL.revokeObjectURL(url)}
 }
+$("learningContent").addEventListener("input",()=>{
+ learningPages=[];$("learningPreview").innerHTML="";
+ $("downloadLearningImages").disabled=true;$("downloadLearningPDF").disabled=true;
+});
 $("makeLearningPreview").addEventListener("click",async()=>{
  const raw=$("learningContent").value.trim();
  if(!raw){$("learningStatus").textContent="먼저 ChatGPT 결과를 붙여넣어 주세요.";return}
@@ -1308,19 +1349,44 @@ $("downloadLearningImages").addEventListener("click",()=>{
  learningPages.forEach((c,i)=>{const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=`백독_${learningKind}_${i+1}.png`;document.body.appendChild(a);a.click();a.remove()});
  $("learningStatus").textContent=`PNG 이미지 ${learningPages.length}장을 다운로드했습니다.`;
 });
-$("downloadLearningPDF").addEventListener("click",async()=>{
+function downloadLearningPdfFromCanvases(canvases,filename){
+ const encoder=new TextEncoder(),chunks=[];let byteOffset=0;const offsets=[0];
+ const pushBytes=bytes=>{chunks.push(bytes);byteOffset+=bytes.length;};
+ const pushText=text=>pushBytes(encoder.encode(text));
+ const pageCount=canvases.length,objectCount=2+pageCount*3;
+ pushText("%PDF-1.4\n");
+ const beginObject=(id)=>{offsets[id]=byteOffset;pushText(`${id} 0 obj\n`);};
+ beginObject(1);pushText("<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+ const kids=canvases.map((_,i)=>`${3+i*3} 0 R`).join(" ");
+ beginObject(2);pushText(`<< /Type /Pages /Kids [${kids}] /Count ${pageCount} >>\nendobj\n`);
+ canvases.forEach((canvas,i)=>{
+  const pageId=3+i*3,imageId=pageId+1,contentId=pageId+2;
+  const dataUrl=canvas.toDataURL("image/jpeg",.92),base64=dataUrl.split(",")[1],binary=atob(base64),jpeg=new Uint8Array(binary.length);
+  for(let j=0;j<binary.length;j++)jpeg[j]=binary.charCodeAt(j);
+  beginObject(pageId);
+  pushText(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ${imageId} 0 R >> >> /Contents ${contentId} 0 R >>\nendobj\n`);
+  beginObject(imageId);
+  pushText(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`);
+  pushBytes(jpeg);pushText("\nendstream\nendobj\n");
+  const content="q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n",contentBytes=encoder.encode(content);
+  beginObject(contentId);pushText(`<< /Length ${contentBytes.length} >>\nstream\n`);pushBytes(contentBytes);pushText("endstream\nendobj\n");
+ });
+ const xrefOffset=byteOffset;pushText(`xref\n0 ${objectCount+1}\n0000000000 65535 f \n`);
+ for(let id=1;id<=objectCount;id++)pushText(`${String(offsets[id]).padStart(10,"0")} 00000 n \n`);
+ pushText(`trailer\n<< /Size ${objectCount+1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+ const blob=new Blob(chunks,{type:"application/pdf"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+$("downloadLearningPDF").addEventListener("click",()=>{
  if(!learningPages.length)return;
  const btn=$("downloadLearningPDF");btn.disabled=true;
  try{
-  if(!window.jspdf?.jsPDF){
-   await new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)});
-  }
-  if(!window.jspdf?.jsPDF)throw new Error("PDF 라이브러리를 불러오지 못했습니다.");
-  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
-  learningPages.forEach((c,i)=>{if(i)doc.addPage();doc.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,210,297)});
-  doc.save(`백독_${learningKind}_학습자료.pdf`);$("learningStatus").textContent="PDF 파일을 다운로드했습니다.";
- }catch(err){$("learningStatus").textContent="PDF 저장 기능을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요."}
- finally{btn.disabled=false}
+  downloadLearningPdfFromCanvases(learningPages,`백독_${learningKind}_학습자료.pdf`);
+  $("learningStatus").textContent=`PDF 파일(${learningPages.length}쪽)을 저장했습니다.`;
+ }catch(err){
+  console.error("PDF export error",err);
+  $("learningStatus").textContent="PDF 저장 중 오류가 발생했습니다. 미리보기를 다시 만든 뒤 시도해 주세요.";
+ }finally{btn.disabled=false;}
 });
 
 async function loadBooks() {
@@ -1378,6 +1444,9 @@ $("themeContainer").addEventListener("click", e => {
 });
 
 $("galleryGrid").addEventListener("click", e => {
+  const learningBtn = e.target.closest("[data-learning-key]");
+  if (learningBtn) { e.stopPropagation(); openLearningStudio(learningBtn.dataset.learningKey); return; }
+
   const likeBtn = e.target.closest(".like-btn");
   if (likeBtn) { e.stopPropagation(); handleLike(likeBtn.dataset.likeKey, likeBtn); return; }
 
