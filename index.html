@@ -427,6 +427,32 @@ footer{
   padding:22px 0;text-align:center;color:var(--muted);font-size:.8rem;line-height:1.65;
 }
 
+
+/* ChatGPT 학습자료 제작실 */
+.learning-open-btn{border:1px solid #bca98a;background:#f7f0e3;color:var(--walnut);padding:9px 13px;border-radius:9px;font-size:.8rem;font-weight:900;cursor:pointer}
+.learning-open-btn:hover{background:#eee2cc}
+.learning-modal .modal-box{width:min(900px,100%);max-height:92vh}
+.learning-modal .modal-body{gap:14px}
+.learning-intro{padding:12px 14px;background:#f8f3e8;border:1px solid var(--line);border-radius:11px;font-size:.83rem;color:#514536}
+.learning-types{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.learning-type{border:1px solid var(--line);background:#fffdf9;border-radius:10px;padding:11px 7px;text-align:center;cursor:pointer;color:var(--walnut);font-size:.78rem;font-weight:800}
+.learning-type strong{display:block;font-size:1.35rem;margin-bottom:3px}
+.learning-type.active{background:#3b281c;color:#fffdf9;border-color:#3b281c}
+.learning-field{display:flex;flex-direction:column;gap:6px}
+.learning-field label{font-size:.82rem;font-weight:900;color:var(--walnut)}
+.learning-field textarea,.learning-field input{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;font:inherit;font-size:.84rem;background:#fff}
+.learning-field textarea{min-height:130px;resize:vertical;line-height:1.6}
+.learning-actions{display:flex;gap:8px;flex-wrap:wrap}
+.learning-actions button{border:1px solid #d6c7ae;background:#f8f3e8;color:var(--walnut);padding:9px 13px;border-radius:9px;font-size:.8rem;font-weight:900;cursor:pointer}
+.learning-actions .primary{background:var(--walnut);color:white;border-color:var(--walnut)}
+.learning-actions button:disabled{opacity:.5;cursor:wait}
+.learning-status{font-size:.8rem;color:var(--forest);font-weight:800;min-height:1.3em}
+.learning-preview{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px}
+.learning-preview img{width:145px;height:190px;object-fit:cover;border:1px solid var(--line);border-radius:8px;background:white;box-shadow:0 3px 10px #00000012}
+.learning-note{font-size:.74rem;color:var(--muted);line-height:1.55}
+@media(max-width:700px){.learning-types{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-modal .modal-box{max-height:96vh}.learning-preview img{width:120px;height:160px}}
+@media print{body.learning-printing *{visibility:hidden!important}body.learning-printing #learningPrintArea,body.learning-printing #learningPrintArea *{visibility:visible!important}body.learning-printing #learningPrintArea{position:absolute;left:0;top:0;width:100%}}
+
 @media(max-width:1040px){
   .hero-row{grid-template-columns:1fr}
   .gallery{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -588,6 +614,40 @@ footer{
     세종대왕의 ‘백독(百讀)’ 독서법을 바탕으로 함께 읽고 사유하는 열린 서가
   </div>
 </footer>
+
+
+<div class="modal-backdrop learning-modal" id="learningModal" role="dialog" aria-modal="true" aria-labelledby="learningTitle">
+ <div class="modal-box">
+  <div class="modal-head">
+   <div><h3 id="learningTitle">ChatGPT 시각화 · 학습자료 제작실</h3><p id="learningBookLine">선택한 도서로 학습자료를 만들어 보세요.</p></div>
+   <button type="button" class="modal-close" id="closeLearningModal" aria-label="학습자료 제작 창 닫기">✕</button>
+  </div>
+  <div class="modal-body">
+   <div class="learning-intro">① 자료 유형 선택 → ② ChatGPT용 요청문 복사 → ③ ChatGPT 결과 붙여넣기 → ④ 이미지 또는 PDF로 저장 순서로 이용합니다. 책의 전체 원문 대신 도서 소개와 직접 작성한 메모를 활용하세요.</div>
+   <div class="learning-types" id="learningTypes">
+    <button type="button" class="learning-type active" data-kind="carousel"><strong>▤</strong>카드뉴스·캐러셀</button>
+    <button type="button" class="learning-type" data-kind="comics"><strong>▣</strong>교육용 컷 만화</button>
+    <button type="button" class="learning-type" data-kind="mindmap"><strong>✣</strong>마인드맵</button>
+    <button type="button" class="learning-type" data-kind="notes"><strong>✎</strong>손글씨 필기 노트</button>
+    <button type="button" class="learning-type" data-kind="flashcards"><strong>▧</strong>플래시카드</button>
+   </div>
+   <div class="learning-field"><label for="learningSource">도서 소개 및 나의 메모 (ChatGPT 요청에 반영)</label><textarea id="learningSource" placeholder="도서의 핵심 내용, 인상 깊은 부분, 추천 이유 등을 입력하세요. 상세할수록 학습자료의 품질이 좋아집니다."></textarea></div>
+   <div class="learning-actions">
+    <button type="button" class="primary" id="copyLearningPrompt">ChatGPT 요청문 복사</button>
+    <button type="button" id="openChatGPT">ChatGPT 열기 ↗</button>
+   </div>
+   <div class="learning-field"><label for="learningContent">ChatGPT가 만든 결과 붙여넣기</label><textarea id="learningContent" placeholder="ChatGPT의 답변을 여기에 붙여넣으세요. 캐러셀은 슬라이드 사이에 --- 를 넣으면 여러 장으로 나뉩니다."></textarea></div>
+   <div class="learning-actions">
+    <button type="button" class="primary" id="makeLearningPreview">자료 미리보기 만들기</button>
+    <button type="button" id="downloadLearningImages" disabled>이미지 파일 다운로드 (PNG)</button>
+    <button type="button" id="downloadLearningPDF" disabled>PDF 파일 다운로드</button>
+   </div>
+   <div class="learning-preview" id="learningPreview" aria-label="학습자료 미리보기"></div>
+   <div class="learning-status" id="learningStatus" aria-live="polite"></div>
+   <div class="learning-note">※ 이 웹페이지는 ChatGPT에서 생성한 텍스트를 받아 도서관 디자인의 이미지·PDF로 편집합니다. ChatGPT 답변이 자동으로 웹페이지에 전달되지는 않으므로 결과를 복사해 붙여넣어 주세요. 이미지 다운로드는 PNG 여러 장을 개별 파일로 저장합니다. PDF는 모든 장을 하나의 문서로 묶습니다.</div>
+  </div>
+ </div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -961,6 +1021,7 @@ function openDetailModal(key) {
     buttons.push(`<button type="button" class="detail-btn" data-copy-key="${esc(key)}">링크 복사</button>`);
   }
   buttons.push(`<button type="button" class="detail-btn" data-comment-key="${esc(key)}">댓글 보기 (${getCommentsForBook(book).length})</button>`);
+  buttons.push(`<button type="button" class="learning-open-btn" data-learning-key="${esc(key)}">✦ ChatGPT 학습자료 만들기</button>`);
   $("detailModalActions").innerHTML = buttons.join("");
   $("detailModal").classList.add("open");
 }
@@ -1113,14 +1174,153 @@ $("detailModal").addEventListener("click", e => {
     return;
   }
   const cBtn = e.target.closest("[data-comment-key]");
-  if (cBtn) openCommentModal(cBtn.dataset.commentKey);
+  if (cBtn) { openCommentModal(cBtn.dataset.commentKey); return; }
+  const learnBtn = e.target.closest("[data-learning-key]");
+  if (learnBtn) { openLearningStudio(learnBtn.dataset.learningKey); return; }
 });
 
 document.addEventListener("keydown", e => {
   if (e.key === "Escape") {
     if ($("commentModal").classList.contains("open")) closeCommentModal();
+    if ($("learningModal").classList.contains("open")) closeLearningStudio();
     if ($("detailModal").classList.contains("open")) closeDetailModal();
   }
+});
+
+
+// ===== ChatGPT 학습자료 제작실 =====
+let learningBook = null;
+let learningKind = "carousel";
+let learningPages = [];
+const LEARNING_TYPES = {
+ carousel:{name:"카드뉴스·캐러셀",guide:"핵심 메시지를 5~7장의 슬라이드로 나누고, 각 장에 짧은 제목과 핵심 문장 2~3개를 구성"},
+ comics:{name:"교육용 컷 만화",guide:"핵심 개념을 쉽게 설명하는 4~6컷 교육 만화 대본으로 구성. 각 컷에 장면 설명, 인물 대사, 학습 포인트 포함"},
+ mindmap:{name:"마인드맵",guide:"중심 주제 1개와 4~6개의 핵심 가지, 각 가지의 하위 개념을 계층적으로 정리"},
+ notes:{name:"손글씨 필기 노트",guide:"공책에 정리한 듯한 제목, 핵심 개념, 요약, 기억할 문장, 생각 질문 순서로 정리"},
+ flashcards:{name:"플래시카드",guide:"암기·복습용 질문/단어와 답/뜻의 짝을 8~12개 구성. 각 카드는 앞면과 뒷면을 분명히 표시"}
+};
+function openLearningStudio(key){
+ const book=bookIndexMap.get(key); if(!book)return;
+ learningBook=book;
+ $("learningBookLine").textContent=`${book.title||"도서"} · ${normalizeCategory(book.category||book.theme)} · ${book.student||"백독회원"} 추천`;
+ $("learningSource").value=book.description||"";
+ $("learningContent").value="";
+ $("learningPreview").innerHTML="";
+ $("learningStatus").textContent="";
+ $("downloadLearningImages").disabled=true;
+ $("downloadLearningPDF").disabled=true;
+ $("learningModal").classList.add("open");
+ closeDetailModal();
+}
+function closeLearningStudio(){$("learningModal").classList.remove("open")}
+$("closeLearningModal").addEventListener("click",closeLearningStudio);
+$("learningModal").addEventListener("click",e=>{if(e.target===$("learningModal"))closeLearningStudio()});
+$("learningTypes").addEventListener("click",e=>{
+ const btn=e.target.closest("[data-kind]");if(!btn)return;
+ learningKind=btn.dataset.kind;
+ document.querySelectorAll(".learning-type").forEach(x=>x.classList.toggle("active",x===btn));
+ $("learningPreview").innerHTML="";learningPages=[];
+ $("downloadLearningImages").disabled=true;$("downloadLearningPDF").disabled=true;
+});
+function makeLearningPrompt(){
+ const type=LEARNING_TYPES[learningKind], b=learningBook||{};
+ return `너는 중학생 대상 독서·학습 콘텐츠 디자이너야. 다음 도서를 바탕으로 ${type.name}을 한국어로 만들어 줘.\n\n도서명: ${b.title||""}\n분야: ${normalizeCategory(b.category||b.theme)}\n추천 이유/도서 소개: ${$("learningSource").value.trim()||b.description||"제공된 정보 없음"}\n\n제작 지침: ${type.guide}.\n- 중학생이 이해하기 쉬운 정확하고 간결한 표현을 사용해.\n- 책에 없는 사실이나 인용문을 지어내지 말고, 불확실한 내용은 표시해.\n- 저작권 보호를 위해 책의 문장을 길게 복제하지 말고 핵심을 자기 말로 요약해.\n- 시각 자료로 옮기기 쉽도록 제목과 내용을 명확히 구분해.\n- 캐러셀/컷 만화/플래시카드는 각 장 또는 카드 사이에 --- 를 넣어 구분해.\n- 결과에는 제작 안내나 서론 없이 완성된 학습자료만 출력해.`;
+}
+$("copyLearningPrompt").addEventListener("click",async()=>{
+ const prompt=makeLearningPrompt();
+ try{await navigator.clipboard.writeText(prompt);$("learningStatus").textContent="요청문을 복사했습니다. ChatGPT에 붙여넣어 주세요."}
+ catch{$("learningStatus").textContent="클립보드 접근이 제한되었습니다. 아래 버튼으로 ChatGPT를 열고 요청문을 직접 복사해 주세요.";window.prompt("ChatGPT 요청문을 복사하세요.",prompt)}
+});
+$("openChatGPT").addEventListener("click",()=>window.open("https://chatgpt.com/","_blank","noopener,noreferrer"));
+function svgEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c]))}
+function wrapText(text,max=25){
+ const out=[];String(text).split(/\n/).forEach(line=>{
+  let cur="";
+  for(const ch of line){cur+=ch;if(cur.length>=max){out.push(cur);cur=""}}
+  if(cur||!line)out.push(cur);
+ });return out;
+}
+function splitLearningPages(raw){
+ let parts=raw.split(/\n\s*---+\s*\n/g).map(x=>x.trim()).filter(Boolean);
+ if(parts.length===1){
+  const lines=raw.split(/\n/).map(x=>x.trim()).filter(Boolean), chunks=[];
+  for(let i=0;i<lines.length;i+=7)chunks.push(lines.slice(i,i+7).join("\n"));
+  parts=chunks.length?chunks:[raw.trim()];
+ }
+ return parts.slice(0,24);
+}
+function buildLearningSvg(text,index,total){
+ const title=learningBook?.title||"백독 학습자료", kind=LEARNING_TYPES[learningKind].name;
+ const bg=learningKind==="notes"?"#fffdf4":learningKind==="flashcards"?"#f8f2e6":"#fffdf9";
+ const lines=String(text).split(/\n/).map(x=>x.trim()).filter(Boolean);
+ let heading=lines[0]||kind; if(/^[-*#\d.)\s]+$/.test(heading))heading=kind;
+ const body=lines.slice(1).length?lines.slice(1):lines;
+ let content="";
+ if(learningKind==="comics"){
+  const cells=body.slice(0,8), cols=2, rows=Math.max(1,Math.ceil(cells.length/2));
+  content=cells.map((v,i)=>{const x=70+(i%2)*530,y=330+Math.floor(i/2)*300;return `<rect x="${x}" y="${y}" width="490" height="260" rx="22" fill="${i%2?"#f4ead8":"#eef2e8"}" stroke="#cbb899" stroke-width="3"/><text x="${x+24}" y="${y+48}" font-size="23" font-weight="700" fill="#8b6539">${i+1}컷</text>${wrapText(v,24).slice(0,5).map((l,j)=>`<text x="${x+25}" y="${y+100+j*34}" font-size="25" fill="#30271f">${svgEsc(l)}</text>`).join("")}`}).join("");
+ }else if(learningKind==="mindmap"){
+  const branches=body.slice(0,6), cx=600,cy=850;
+  content=`<circle cx="${cx}" cy="${cy}" r="145" fill="#3b281c"/><text x="${cx}" y="${cy-10}" text-anchor="middle" font-size="34" font-weight="800" fill="#fff">${svgEsc(heading.slice(0,18))}</text><text x="${cx}" y="${cy+38}" text-anchor="middle" font-size="21" fill="#f5e8d2">중심 개념</text>`+
+  branches.map((v,i)=>{const angle=(-Math.PI/2)+(Math.PI*2*i/Math.max(branches.length,1)),x=cx+390*Math.cos(angle),y=cy+390*Math.sin(angle);return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#b88b4c" stroke-width="8"/><rect x="${x-175}" y="${y-75}" width="350" height="150" rx="24" fill="${["#e9f0e5","#f6ead7","#e7edf4","#f3e5e8","#eee8f5","#e7efed"][i%6]}" stroke="#cbb899" stroke-width="3"/>${wrapText(v,18).slice(0,3).map((l,j)=>`<text x="${x}" y="${y-8+(j-1)*30}" text-anchor="middle" font-size="23" font-weight="700" fill="#30271f">${svgEsc(l)}</text>`).join("")}`}).join("");
+ }else if(learningKind==="flashcards"){
+  const front=body.filter(x=>/^(앞면|질문|단어)[:：]/.test(x)), back=body.filter(x=>/^(뒷면|답|뜻)[:：]/.test(x));
+  content=`<rect x="110" y="390" width="980" height="650" rx="34" fill="#f8f0df" stroke="#c8b28d" stroke-width="5"/>`+
+   `<text x="600" y="500" text-anchor="middle" font-size="28" fill="#9b713d">앞면 · 질문 / 단어</text>`+
+   wrapText((front[0]||heading).replace(/^(앞면|질문|단어)[:：]\s*/,""),22).slice(0,5).map((l,j)=>`<text x="600" y="${650+j*55}" text-anchor="middle" font-size="38" font-weight="800" fill="#30271f">${svgEsc(l)}</text>`).join("")+
+   `<text x="600" y="850" text-anchor="middle" font-size="24" fill="#8b7659">뒤집어 답을 떠올려 보세요</text>`+
+   `<rect x="110" y="1100" width="980" height="300" rx="28" fill="#eaf0e6" stroke="#b7c5ad" stroke-width="4"/>`+
+   `<text x="600" y="1170" text-anchor="middle" font-size="25" fill="#54704d">뒷면 · 답 / 뜻</text>`+
+   wrapText((back[0]||body.slice(1).join(" ")).replace(/^(뒷면|답|뜻)[:：]\s*/,""),30).slice(0,3).map((l,j)=>`<text x="600" y="${1250+j*42}" text-anchor="middle" font-size="27" fill="#30271f">${svgEsc(l)}</text>`).join("");
+ }else{
+  content=body.slice(0,14).map((v,i)=>{
+   const clean=v.replace(/^[-*•]\s*/,"").replace(/^#{1,6}\s*/,"");
+   const isHead=/^(\[.*\]|핵심|요약|기억|생각|질문|정리|개념|슬라이드|장면)/.test(clean);
+   const y=330+i*78;
+   return `<text x="100" y="${y}" font-size="${isHead?29:25}" font-weight="${isHead?800:500}" fill="${isHead?"#76502b":"#30271f"}">${svgEsc(wrapText(clean,34)[0]||"")}</text>`+
+   (wrapText(clean,34).slice(1,3).map((l,j)=>`<text x="100" y="${y+32+j*30}" font-size="23" fill="#30271f">${svgEsc(l)}</text>`).join(""));
+  }).join("");
+ }
+ const footer=`<text x="90" y="1510" font-size="20" fill="#8a7a66">백독도서관 · ${svgEsc(kind)}</text><text x="1110" y="1510" text-anchor="end" font-size="20" fill="#8a7a66">${index+1} / ${total}</text>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600"><rect width="1200" height="1600" fill="${bg}"/><rect x="38" y="38" width="1124" height="1524" rx="30" fill="none" stroke="#d8c8aa" stroke-width="3"/><text x="90" y="125" font-size="22" font-weight="800" fill="#52704f">BAEKDOK LIBRARY · LEARNING STUDIO</text><text x="90" y="205" font-size="38" font-weight="900" fill="#3b281c">${svgEsc(title.slice(0,28))}</text><text x="90" y="270" font-size="27" font-weight="700" fill="#98713e">${svgEsc(heading.slice(0,30))}</text><line x1="90" y1="295" x2="1110" y2="295" stroke="#dfd2bd" stroke-width="3"/>${content}${footer}</svg>`;
+}
+async function svgToCanvas(svg){
+ const blob=new Blob([svg],{type:"image/svg+xml;charset=utf-8"}),url=URL.createObjectURL(blob);
+ try{const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});const c=document.createElement("canvas");c.width=1200;c.height=1600;c.getContext("2d").drawImage(img,0,0);return c}
+ finally{URL.revokeObjectURL(url)}
+}
+$("makeLearningPreview").addEventListener("click",async()=>{
+ const raw=$("learningContent").value.trim();
+ if(!raw){$("learningStatus").textContent="먼저 ChatGPT 결과를 붙여넣어 주세요.";return}
+ $("makeLearningPreview").disabled=true;$("learningStatus").textContent="미리보기를 만들고 있습니다…";
+ try{
+  const parts=splitLearningPages(raw);learningPages=[];
+  for(let i=0;i<parts.length;i++){const svg=buildLearningSvg(parts[i],i,parts.length),canvas=await svgToCanvas(svg);learningPages.push(canvas)}
+  $("learningPreview").innerHTML="";
+  learningPages.forEach((c,i)=>{const img=document.createElement("img");img.alt=`학습자료 ${i+1}쪽 미리보기`;img.src=c.toDataURL("image/png");$("learningPreview").appendChild(img)});
+  $("downloadLearningImages").disabled=false;$("downloadLearningPDF").disabled=false;
+  $("learningStatus").textContent=`${learningPages.length}장 미리보기 완성! 이미지 또는 PDF로 저장할 수 있습니다.`;
+ }catch(err){$("learningStatus").textContent="미리보기 생성 중 오류가 발생했습니다. 내용을 줄여 다시 시도해 주세요."}
+ finally{$("makeLearningPreview").disabled=false}
+});
+$("downloadLearningImages").addEventListener("click",()=>{
+ if(!learningPages.length)return;
+ learningPages.forEach((c,i)=>{const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=`백독_${learningKind}_${i+1}.png`;document.body.appendChild(a);a.click();a.remove()});
+ $("learningStatus").textContent=`PNG 이미지 ${learningPages.length}장을 다운로드했습니다.`;
+});
+$("downloadLearningPDF").addEventListener("click",async()=>{
+ if(!learningPages.length)return;
+ const btn=$("downloadLearningPDF");btn.disabled=true;
+ try{
+  if(!window.jspdf?.jsPDF){
+   await new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)});
+  }
+  if(!window.jspdf?.jsPDF)throw new Error("PDF 라이브러리를 불러오지 못했습니다.");
+  const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:"portrait",unit:"mm",format:"a4"});
+  learningPages.forEach((c,i)=>{if(i)doc.addPage();doc.addImage(c.toDataURL("image/jpeg",.92),"JPEG",0,0,210,297)});
+  doc.save(`백독_${learningKind}_학습자료.pdf`);$("learningStatus").textContent="PDF 파일을 다운로드했습니다.";
+ }catch(err){$("learningStatus").textContent="PDF 저장 기능을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요."}
+ finally{btn.disabled=false}
 });
 
 async function loadBooks() {
