@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>페이지를 찾을 수 없습니다 | 백독도서관</title>
+<meta name="theme-color" content="#17463a">
+<!-- 어느 깊이의 주소에서 열려도 파일을 찾도록 GitHub Pages의 저장소 주소를 기준으로 삼습니다 -->
+<script>
+  const repo = location.hostname.endsWith(".github.io") ? location.pathname.split("/")[1] : "";
+  document.write(`<base href="/${repo ? repo + "/" : ""}">`);
+</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="band lost">
+  <h1>찾는 페이지가 없습니다</h1>
+  <p>주소가 바뀌었거나 잘못 적힌 것 같습니다.</p>
+  <a class="btn" href="index.html">백독도서관으로 가기</a>
+</main>
+</body>
+</html>

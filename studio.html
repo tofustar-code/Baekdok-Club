@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>학습자료 제작실 | 백독도서관</title>
+<meta name="description" content="책 소개와 메모로 카드뉴스, 컷 만화, 마인드맵, 필기 노트, 플래시카드를 만듭니다.">
+<meta name="theme-color" content="#17463a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/config.js"></script>
+<script defer src="js/common.js"></script>
+<script defer src="js/kinds.js"></script>
+<script defer src="js/studio.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="index.html"><span class="seal" aria-hidden="true">百</span>백독도서관</a>
+  <nav aria-label="주요 메뉴">
+    <a href="index.html#books">서가</a>
+    <a href="index.html#mine">나의 백독</a>
+    <a href="studio.html" aria-current="page">학습자료</a>
+    <a class="cta" href="register.html">책 추천하기</a>
+  </nav>
+</header>
+
+<main>
+  <div class="fascia band">
+    <h1>학습자료 제작실</h1>
+    <p>요청문을 ChatGPT에 붙여넣고, 받은 답을 다시 여기에 붙여넣으면 이미지와 PDF로 정리합니다. 책의 원문 대신 내 말로 쓴 메모를 활용하세요.</p>
+  </div>
+  <div class="awning" aria-hidden="true"></div>
+
+  <div class="band steps">
+    <section>
+      <h2>무엇을 만들까요</h2>
+      <div class="kinds" id="kinds" role="group" aria-label="자료 종류"></div>
+    </section>
+    <section>
+      <h2>어떤 책인가요</h2>
+      <div class="two">
+        <div class="f">
+          <label for="book">책</label>
+          <select id="book"><option value="">직접 입력</option></select>
+          <label for="bookTitle">책 제목</label>
+          <input id="bookTitle" maxlength="80" autocomplete="off">
+        </div>
+        <div class="f">
+          <label for="source">책 소개와 나의 메모</label>
+          <textarea id="source" placeholder="핵심 내용, 인상 깊은 부분, 추천 이유. 자세할수록 결과가 좋아집니다."></textarea>
+        </div>
+      </div>
+    </section>
+    <section>
+      <h2>ChatGPT에 부탁하기</h2>
+      <div class="row">
+        <button type="button" class="btn" id="copyOpen">요청문 복사하고 ChatGPT 열기</button>
+        <button type="button" class="btn line" id="copyOnly">요청문만 복사</button>
+      </div>
+      <details><summary>요청문 보기</summary>
+        <textarea id="prompt" readonly aria-label="ChatGPT 요청문"></textarea></details>
+    </section>
+    <section>
+      <h2>받은 답 붙여넣기</h2>
+      <textarea id="answer" aria-label="ChatGPT 답변" placeholder="ChatGPT의 답을 그대로 붙여넣어 주세요."></textarea>
+      <div class="row">
+        <button type="button" class="btn" id="make">자료 만들기</button>
+        <button type="button" class="btn line" id="pdf" disabled>PDF 저장</button>
+        <button type="button" class="btn line" id="png" disabled>이미지 저장</button>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+      <div class="pages" id="pages"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="band">
+  <b>백독도서관</b>
+  <span>독서동아리 백독클럽 회원이 추천하는 책</span>
+</footer>
+</body>
+</html>
