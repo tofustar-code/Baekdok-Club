@@ -5,55 +5,52 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>백독도서관</title>
 <meta name="description" content="독서동아리 백독클럽 회원이 추천하는 책. 한 권을 거듭 읽고 함께 이야기하는 서가입니다.">
-<meta name="theme-color" content="#17463a">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="백독도서관">
 <meta property="og:description" content="독서동아리 백독클럽 회원이 추천하는 책">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <script defer src="js/config.js"></script>
 <script defer src="js/common.js"></script>
-<script defer src="js/kinds.js"></script>
+<script defer src="js/account.js"></script>
 <script defer src="js/library.js"></script>
 </head>
 <body>
-<p class="demo-note">연습 모드입니다. 좋아요·댓글·등록을 눌러도 실제 구글 시트에는 저장되지 않습니다.</p>
+<p class="demo-note">연습 모드입니다. 가입·등록·댓글은 이 브라우저에서만 보이고, 실제 구글 시트에는 저장되지 않습니다.</p>
 <header class="top">
-  <a class="brand" href="index.html"><span class="seal" aria-hidden="true">百</span>백독도서관</a>
+  <a class="brand" href="index.html">백독도서관</a>
   <nav aria-label="주요 메뉴">
     <a href="#books">서가</a>
     <a href="#mine">나의 백독</a>
     <a href="studio.html">학습자료</a>
-    <a class="cta" href="register.html">책 추천하기</a>
+    <a href="register.html">책 추천</a>
   </nav>
+  <button type="button" class="account" id="account">로그인</button>
 </header>
 
 <main>
-  <section class="shop">
-    <div class="fascia band">
-      <h1>백독도서관</h1>
-      <p>백 권의 스쳐 가는 책보다, 백 번 새기는 한 권의 책</p>
-    </div>
-    <div class="awning" aria-hidden="true"></div>
-    <div class="window">
-      <div class="display" id="display"></div>
-    </div>
+  <section class="hero band">
+    <h1 aria-label="백 권의 스쳐 가는 책보다, 백 번 새기는 한 권의 책."><span class="paper slogan" aria-hidden="true"><i>백</i><i></i><i>권</i><i>의</i><i></i><i>스</i><i>쳐</i><i class="sep"></i><i>가</i><i>는</i><i></i><i>책</i><i>보</i><i>다</i><i>,</i><i>백</i><i></i><i>번</i><i></i><i>새</i><i>기</i><i>는</i><i class="sep"></i><i>한</i><i></i><i>권</i><i>의</i><i></i><i>책</i><i>.</i></span></h1>
+    <p>독서동아리 백독클럽 회원이 거듭 읽고 추천한 책을 모았습니다.</p>
   </section>
 
+  <section class="today band" aria-label="오늘의 책"><div id="today"></div></section>
+
   <section class="band" id="books">
-    <h2>회원들의 서가</h2>
-    <p class="muted" id="summary">서가를 불러오고 있습니다.</p>
+    <div class="title"><h2>서가</h2><p class="muted" id="summary">서가를 불러오고 있습니다.</p></div>
     <div class="tools">
       <input type="search" id="search" aria-label="책 검색" placeholder="책 제목, 추천한 사람, 추천 이유로 찾기">
+      <select id="cat" aria-label="주제"><option value="">모든 주제</option></select>
       <select id="sort" aria-label="정렬">
         <option value="new">최근 등록순</option>
         <option value="like">좋아요 많은 순</option>
         <option value="talk">댓글 많은 순</option>
       </select>
     </div>
-    <div class="chips" id="chips" role="group" aria-label="주제"></div>
     <div class="state" id="state" role="status"></div>
     <div class="shelf" id="shelf"></div>
     <div class="more"><button type="button" class="btn line" id="more" hidden></button></div>
@@ -61,66 +58,58 @@
   </section>
 
   <section class="mine band" id="mine">
-    <div class="in">
-      <div>
-        <h2>나의 백독</h2>
-        <p class="lead">‘백독(百讀)’은 세종대왕이 한 책을 백 번 읽듯 거듭 새긴 독서법에서 가져온 이름입니다. 다시 읽을 때마다 도장을 하나 찍고, 이번에 새로 보인 것을 한 줄 남겨 보세요.</p>
-        <form id="readForm">
-          <label for="readBook">다시 읽은 책</label>
-          <select id="readBook"></select>
-          <label for="readText">이번에 새로 보인 것 (선택)</label>
-          <input id="readText" maxlength="120" autocomplete="off" placeholder="지난번엔 지나쳤던 문장이나 생각">
-          <button class="btn" id="readBtn">도장 찍기</button>
-        </form>
-        <p class="keep">기록은 지금 쓰는 브라우저에만 저장되며 다른 사람에게 보이지 않습니다. 기기를 바꿀 때는 파일로 옮겨 주세요.</p>
-        <div class="row links">
-          <button type="button" class="link" id="exportBtn">기록 파일로 저장</button>
-          <button type="button" class="link" id="importBtn">기록 파일 불러오기</button>
-          <input type="file" id="importFile" accept=".json,application/json" hidden>
-        </div>
-      </div>
-      <div class="card">
-        <div class="card-top"><b id="cardTitle">백독 카드</b><span class="count" id="count">0독</span></div>
-        <div class="stamps" id="stamps"></div>
-        <div class="note" id="note" aria-live="polite"></div>
-      </div>
+    <div class="title"><h2>나의 백독</h2><p class="muted">‘백독(百讀)’은 세종대왕이 한 책을 백 번 읽듯 거듭 새긴 독서법에서 가져온 이름입니다. 다시 읽을 때마다 원고지 한 칸을 채워 보세요.</p></div>
+    <form id="readForm" class="read">
+      <div class="f"><label for="readBook">다시 읽은 책</label><select id="readBook"></select></div>
+      <div class="f"><label for="readText">이번에 새로 보인 것 (선택)</label><input id="readText" maxlength="120" autocomplete="off" placeholder="지난번엔 지나쳤던 문장이나 생각"></div>
+      <button class="btn" id="readBtn">한 칸 채우기</button>
+    </form>
+    <div class="paper hundred" id="cells"></div>
+    <div class="note" id="note" aria-live="polite"></div>
+    <div class="keep">
+      <p>기록은 지금 쓰는 브라우저에만 저장되며 다른 사람에게 보이지 않습니다. 기기를 바꿀 때는 파일로 옮겨 주세요.</p>
+      <button type="button" class="link" id="exportBtn">기록 파일로 저장</button>
+      <button type="button" class="link" id="importBtn">기록 파일 불러오기</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
     </div>
   </section>
 
-  <section class="make band">
-    <div>
-      <h2>읽은 책을 학습자료로</h2>
-      <p>ChatGPT가 써 준 답을 붙여넣으면 인쇄할 수 있는 이미지와 PDF로 정리해 줍니다. 만들 자료를 골라 보세요.</p>
-    </div>
-    <div class="sheets" id="sheets"></div>
+  <section class="band make">
+    <div class="title"><h2>학습자료</h2><p class="muted">ChatGPT가 써 준 답을 붙여넣으면 인쇄할 수 있는 이미지와 PDF로 정리해 줍니다.</p></div>
+    <ul>
+      <li><a href="studio.html?kind=carousel">카드뉴스</a></li>
+      <li><a href="studio.html?kind=comics">컷 만화</a></li>
+      <li><a href="studio.html?kind=mindmap">마인드맵</a></li>
+      <li><a href="studio.html?kind=notes">필기 노트</a></li>
+      <li><a href="studio.html?kind=flashcards">플래시카드</a></li>
+    </ul>
   </section>
 </main>
 
-<footer class="band">
-  <b>백독도서관</b>
-  <span>독서동아리 백독클럽 회원이 추천하는 책</span>
+<footer>
+  <span>백독도서관 · 독서동아리 백독클럽</span>
+  <a href="admin.html">관리자</a>
 </footer>
 
-<dialog id="dlg" aria-labelledby="dTitle">
+<dialog id="dlg" class="wide" aria-labelledby="dTitle">
+  <button type="button" class="x" id="dClose" aria-label="닫기">×</button>
   <div class="detail">
-    <div class="side" id="dCover"></div>
-    <div class="main">
+    <div id="dCover"></div>
+    <div>
       <h2 id="dTitle" tabindex="-1"></h2>
       <p class="muted" id="dBy"></p>
       <p class="why" id="dWhy"></p>
       <div class="row" id="dActions"></div>
-      <section class="talk">
-        <h3 id="dTalkTitle">댓글</h3>
-        <ul id="dTalk"></ul>
-        <form id="talkForm">
-          <input id="talkNick" maxlength="20" required aria-label="닉네임" placeholder="닉네임">
-          <input id="talkText" maxlength="160" required aria-label="댓글" placeholder="댓글 (160자까지)" autocomplete="off">
-          <button class="btn" id="talkBtn">남기기</button>
-        </form>
-      </section>
     </div>
   </div>
-  <button type="button" class="x" id="dClose" aria-label="닫기">×</button>
+  <section class="talk">
+    <h3 id="dTalkTitle">댓글</h3>
+    <ul id="dTalk"></ul>
+    <form id="talkForm">
+      <input id="talkText" maxlength="160" required aria-label="댓글" placeholder="이 책에 대한 생각 (160자까지)" autocomplete="off">
+      <button class="btn" id="talkBtn">남기기</button>
+    </form>
+  </section>
 </dialog>
 </body>
 </html>

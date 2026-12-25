@@ -5,34 +5,37 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>학습자료 제작실 | 백독도서관</title>
 <meta name="description" content="책 소개와 메모로 카드뉴스, 컷 만화, 마인드맵, 필기 노트, 플래시카드를 만듭니다.">
-<meta name="theme-color" content="#17463a">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <script defer src="js/config.js"></script>
 <script defer src="js/common.js"></script>
+<script defer src="js/account.js"></script>
 <script defer src="js/kinds.js"></script>
 <script defer src="js/studio.js"></script>
 </head>
 <body>
+<p class="demo-note">연습 모드입니다. 가입·등록·댓글은 이 브라우저에서만 보이고, 실제 구글 시트에는 저장되지 않습니다.</p>
 <header class="top">
-  <a class="brand" href="index.html"><span class="seal" aria-hidden="true">百</span>백독도서관</a>
+  <a class="brand" href="index.html">백독도서관</a>
   <nav aria-label="주요 메뉴">
     <a href="index.html#books">서가</a>
     <a href="index.html#mine">나의 백독</a>
     <a href="studio.html" aria-current="page">학습자료</a>
-    <a class="cta" href="register.html">책 추천하기</a>
+    <a href="register.html">책 추천</a>
   </nav>
+  <button type="button" class="account" id="account">로그인</button>
 </header>
 
 <main>
-  <div class="fascia band">
+  <div class="page-head band">
     <h1>학습자료 제작실</h1>
     <p>요청문을 ChatGPT에 붙여넣고, 받은 답을 다시 여기에 붙여넣으면 이미지와 PDF로 정리합니다. 책의 원문 대신 내 말로 쓴 메모를 활용하세요.</p>
   </div>
-  <div class="awning" aria-hidden="true"></div>
 
   <div class="band steps">
     <section>
@@ -77,9 +80,9 @@
   </div>
 </main>
 
-<footer class="band">
-  <b>백독도서관</b>
-  <span>독서동아리 백독클럽 회원이 추천하는 책</span>
+<footer>
+  <span>백독도서관 · 독서동아리 백독클럽</span>
+  <a href="admin.html">관리자</a>
 </footer>
 </body>
 </html>

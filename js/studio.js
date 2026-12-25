@@ -87,7 +87,7 @@
   }
 
   /* ---------- 그리기 (1200 × 1600) ---------- */
-  const W = 1200, H = 1600, INK = "#1c2723", RED = "#c23b2c", YEL = "#ffd95a", IND = "#17463a", MIST = "#e9f0ea";
+  const W = 1200, H = 1600, INK = "#1d2433", RED = "#a8473c", YEL = "#dfe5f0", IND = "#22345c", MIST = "#f3f5f9";
   const FONT = `"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif`;   // 기기에 있는 글꼴
   const font = (size, bold) => `${bold ? 700 : 400} ${size}px ${FONT}`;
 
@@ -133,8 +133,7 @@
     const g = c.getContext("2d");
     g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
     g.fillStyle = YEL; g.fillRect(0, 0, W, 210);
-    // 머리띠 오른쪽의 책 세 권
-    [[1052, 120, RED], [1088, 150, IND], [1126, 104, "#80502f"]].forEach(([x, h, c]) => { g.fillStyle = c; g.fillRect(x, 210 - h, 33, h); g.fillStyle = "#fff"; g.fillRect(x, 226 - h, 33, 4); });
+    g.fillStyle = IND; g.fillRect(0, 204, W, 6);
     box(g, [{ t: heading, b: 1 }], 80, 40, 940, 130, 54, { center: false });
     return { c, g };
   }
@@ -149,7 +148,7 @@
       const fresh = () => {
         page = sheet(head); out.push(page.c); y = 300;
         if (kind === "notes") {
-          page.g.strokeStyle = "#cbd8d0"; page.g.lineWidth = 2;
+          page.g.strokeStyle = "#d5dae4"; page.g.lineWidth = 2;
           for (let ly = 318; ly < 1500; ly += 58) { page.g.beginPath(); page.g.moveTo(80, ly); page.g.lineTo(1120, ly); page.g.stroke(); }
         }
       };
@@ -209,7 +208,7 @@
       const part = groups.slice(s, s + 6);
       const pos = part.map((_, i) => ({ x: i % 2 ? 745 : 70, y: 260 + Math.floor(i / 2) * 420 }));
       const rows = Math.ceil(part.length / 2), cy = 260 + (rows * 420 - 40) / 2;
-      const colors = [IND, RED, "#31659f", "#66477a", "#8b5e34", "#6f7f2e"];
+      const colors = [IND, RED, "#3e6488", "#554766", "#6d5a46", "#4f6152"];
       g.lineWidth = 9;
       pos.forEach((p, i) => {
         g.strokeStyle = colors[i];
@@ -268,7 +267,7 @@
       canvases = kind === "comics" ? drawComics(parts) : kind === "mindmap" ? drawMindmap(parts) : kind === "flashcards" ? drawFlash(parts) : drawText(parts);
       canvases.forEach((c, i) => {
         const g = c.getContext("2d");
-        g.fillStyle = "#52625b"; g.font = font(22);
+        g.fillStyle = "#5b6577"; g.font = font(22);
         g.fillText(`백독도서관 · ${KINDS[kind].name}`, 80, 1562);
         g.textAlign = "right"; g.fillText(`${i + 1} / ${canvases.length}`, 1120, 1562); g.textAlign = "left";
       });

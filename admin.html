@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>관리자 | 백독도서관</title>
+<meta name="description" content="백독도서관 관리자 페이지">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script defer src="js/config.js"></script>
+<script defer src="js/common.js"></script>
+<script defer src="js/admin.js"></script>
+</head>
+<body>
+<p class="demo-note">연습 모드입니다. 가입·등록·댓글은 이 브라우저에서만 보이고, 실제 구글 시트에는 저장되지 않습니다.</p>
+<header class="top">
+  <a class="brand" href="index.html">백독도서관</a>
+  <nav aria-label="관리 메뉴" id="tabs" hidden>
+    <button type="button" data-tab="books">책</button>
+    <button type="button" data-tab="comments">댓글</button>
+    <button type="button" data-tab="members">회원</button>
+    <button type="button" data-tab="settings">설정</button>
+  </nav>
+  <button type="button" class="account" id="logout" hidden>로그아웃</button>
+</header>
+
+<main>
+  <section class="band gate" id="gate">
+    <h1>관리자</h1>
+    <form id="loginForm">
+      <div class="f"><label for="password">관리자 비밀번호</label><input id="password" type="password" required autocomplete="current-password"></div>
+      <button class="btn" id="loginBtn">들어가기</button>
+      <p class="msg" id="loginMsg" role="status"></p>
+      <p class="muted">비밀번호는 구글 시트의 ‘백독도서관 → 관리자 비밀번호 정하기’에서 정하고 바꿉니다.</p>
+    </form>
+  </section>
+
+  <section class="band" id="panel" hidden>
+    <div class="title"><h2 id="panelTitle"></h2><p class="muted" id="panelNote"></p></div>
+    <div class="tools admin-tools" id="panelTools">
+      <input type="search" id="find" aria-label="찾기" placeholder="찾기">
+      <button type="button" class="btn line" id="reload">새로고침</button>
+    </div>
+    <div class="rows" id="rows"></div>
+    <form class="settings" id="settings" hidden>
+      <div class="f"><label for="notice_">공지</label><input id="notice_" maxlength="200"><small>모든 화면 맨 위에 보입니다. 비우면 보이지 않습니다.</small></div>
+      <div class="f"><label for="todayBook">오늘의 책</label><select id="todayBook"></select><small>첫 화면에 소개할 책입니다.</small></div>
+      <div class="f"><label for="joinCode">가입 코드</label><input id="joinCode" maxlength="40" autocomplete="off"><small>적어 두면 이 코드를 아는 사람만 가입할 수 있습니다. 비우면 누구나 가입할 수 있습니다.</small></div>
+      <button class="btn" id="saveSettings">저장</button>
+    </form>
+  </section>
+</main>
+
+<dialog id="edit" aria-labelledby="editTitle">
+  <button type="button" class="x" data-close aria-label="닫기">×</button>
+  <h2 id="editTitle">책 정보 고치기</h2>
+  <form id="editForm">
+    <div class="f"><label for="eTitle">책 제목</label><input id="eTitle" maxlength="80" required></div>
+    <div class="f"><label for="eCat">주제</label><select id="eCat"></select></div>
+    <div class="f"><label for="eUrl">도서 링크</label><input id="eUrl" type="url"></div>
+    <div class="f"><label for="eDesc">추천 이유</label><textarea id="eDesc" maxlength="300"></textarea></div>
+    <button class="btn" id="eSave">저장</button>
+  </form>
+</dialog>
+</body>
+</html>

@@ -1,18 +1,18 @@
-/* 첫 화면: 쇼윈도, 서가, 책 상세, 나의 백독 */
+/* 첫 화면: 오늘의 책, 서가, 책 상세와 댓글, 나의 백독 */
 {
-  const { $, esc, store, KEYS, CAT_NAMES, catOf } = BD;
+  const { $, esc, store, KEYS, CAT_NAMES } = BD;
   let books = [];
   let status = "loading";           // loading | ready | stale(저장본) | failed
-  let cat = "", openId = "", limit = SITE.booksPerPage;
-  const liked = store.get(KEYS.liked, {});
+  let openId = "", limit = SITE.booksPerPage;
   const busy = new Set();
   const find = id => books.find(b => b.id === id);
   const who = b => [b.cohort, b.nick].filter(Boolean).join(" ");
-  const cover = b => BD.cover(b.title, b.cat, who(b));
+  const liked = id => !!BD.account && BD.account.liked.includes(id);
+  const isMine = x => !!x.by && !!BD.account && BD.account.member.id === x.by;
 
   /* ---------- 서가 ---------- */
   function visible() {
-    const q = $("search").value.trim().toLowerCase();
+    const q = $("search").value.trim().toLowerCase(), cat = $("cat").value;
     const order = {
       new: (a, b) => (Date.parse(b.created) || 0) - (Date.parse(a.created) || 0),
       like: (a, b) => b.likes - a.likes,
@@ -24,104 +24,63 @@
   }
 
   const likeText = (on, n) => `${on ? "♥" : "♡"} ${n}`;
-  const likeButton = (b, cls = "") =>
-    `<button type="button" class="${cls}" data-like="${esc(b.id)}" aria-pressed="${!!liked[b.id]}" aria-label="좋아요 ${b.likes}개">${likeText(liked[b.id], b.likes)}</button>`;
+  const likeButton = (b, cls) =>
+    `<button type="button" class="${cls}" data-like="${esc(b.id)}" aria-pressed="${liked(b.id)}" aria-label="좋아요 ${b.likes}개">${likeText(liked(b.id), b.likes)}</button>`;
 
-  const bookSlot = b => `
-    <article class="slot">
+  const entry = b => `
+    <article class="entry">
       <button type="button" class="open" data-open="${esc(b.id)}">
-        <span class="stand">${cover(b)}</span>
-        <b>${esc(b.title)}</b>
-        <span class="by">${esc(who(b))}</span>
-        ${b.desc ? `<span class="why">${esc(b.desc)}</span>` : ""}
+        ${BD.cover(b.title, b.cat)}
+        <span><b>${esc(b.title)}</b><small>${esc(who(b))} · ${esc(b.cat)}</small>${b.desc ? `<span class="excerpt">${esc(b.desc)}</span>` : ""}</span>
       </button>
-      <div class="meta">
-        ${likeButton(b)}
-        <button type="button" data-open="${esc(b.id)}" data-talk="1">댓글 ${b.comments.length}</button>
-      </div>
+      <div class="meta">${likeButton(b, "quiet")}<button type="button" class="quiet" data-open="${esc(b.id)}" data-talk="1">댓글 ${b.comments.length}</button></div>
     </article>`;
-
-  const waitSlot = `<div class="slot"><span class="stand"><span class="bk wait"></span></span></div>`;
-  const addSlot = () => `
-    <article class="slot"><a class="open" href="register.html${cat ? "?cat=" + encodeURIComponent(cat) : ""}">
-      <span class="stand"><span class="bk add">+</span></span>
-      <b>다음 책을 기다립니다</b><span class="by">거듭 읽고 싶은 책을 추천해 주세요</span>
-    </a></article>`;
 
   function renderShelf() {
     const list = visible();
     let html = "";
-    if (books.length || status === "ready") {
-      html = !list.length && (cat || $("search").value.trim())
-        ? `<div class="none"><p>찾는 책이 아직 서가에 없습니다.</p><button type="button" class="btn line" data-reset="1">전체 서가 보기</button></div>`
-        : list.slice(0, limit).map(bookSlot).join("") + (list.length <= limit ? addSlot() : "");
-    } else if (status === "loading") html = waitSlot.repeat(5);
+    if (!books.length) html = status === "loading" ? '<div class="entry wait"></div>'.repeat(4) : "";
+    else if (!list.length) html = '<div class="none"><p>찾는 책이 아직 서가에 없습니다.</p><button type="button" class="btn line" data-reset="1">전체 서가 보기</button></div>';
+    else html = list.slice(0, limit).map(entry).join("");
     $("shelf").innerHTML = html;
     $("more").hidden = list.length <= limit;
     $("more").textContent = `더 보기 (${list.length - limit}권)`;
   }
 
-  function renderChips() {
-    const n = {};
+  function renderCats() {
+    const cur = $("cat").value, n = {};
     books.forEach(b => { n[b.cat] = (n[b.cat] || 0) + 1; });
-    if (cat && !n[cat]) cat = "";
-    $("chips").innerHTML = !books.length ? "" :
-      `<button type="button" data-cat="" aria-pressed="${!cat}">전체 ${books.length}</button>` +
-      CAT_NAMES.filter(c => n[c]).map(c =>
-        `<button type="button" data-cat="${c}" aria-pressed="${cat === c}"><i style="--c:${catOf(c).cover}"></i>${c} ${n[c]}</button>`).join("");
+    $("cat").innerHTML = '<option value="">모든 주제</option>' + CAT_NAMES.filter(c => n[c]).map(c => `<option value="${c}">${c} (${n[c]})</option>`).join("");
+    $("cat").value = n[cur] ? cur : "";
   }
 
   function renderSummary() {
     if (!books.length) {
-      $("summary").textContent = status === "ready" ? "아직 등록된 책이 없습니다. 첫 책을 꽂아 주세요." : status === "failed" ? "" : "서가를 불러오고 있습니다.";
+      $("summary").innerHTML = status === "ready" ? '아직 등록된 책이 없습니다. <a href="register.html">첫 책을 추천해 주세요.</a>' : status === "failed" ? "" : "서가를 불러오고 있습니다.";
       return;
     }
-    const month = BD.today().slice(0, 7);
-    const by = {};
-    books.forEach(b => { if (b.cohort) by[b.cohort] = (by[b.cohort] || 0) + 1; });
-    const top = Object.entries(by).sort((a, b) => b[1] - a[1]);
-    const parts = [
-      `모두 ${books.length}권`,
-      `이번 달 ${books.filter(b => b.created.startsWith(month)).length}권`,
-      `좋아요 ${books.reduce((s, b) => s + b.likes, 0)}개`
-    ];
-    // 동점이면 '최다 추천'을 내세우지 않습니다
-    if (top[0] && top[0][1] > 1 && (!top[1] || top[0][1] > top[1][1])) parts.push(`최다 추천 ${top[0][0]} ${top[0][1]}권`);
-    $("summary").textContent = parts.join(" · ");
+    const month = BD.today().slice(0, 7), fresh = books.filter(b => b.created.startsWith(month)).length;
+    $("summary").textContent = `모두 ${books.length}권${fresh ? `, 이번 달에 ${fresh}권이 새로 꽂혔습니다.` : "이 꽂혀 있습니다."}`;
   }
 
   function renderState() {
-    const el = $("state");
-    el.className = "state" + (status === "failed" || status === "stale" ? " bad" : "");
-    el.innerHTML = status === "failed"
-      ? `서가를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요. <button type="button" class="link" data-retry="1">다시 불러오기</button>`
-      : status === "stale"
-        ? `서버에 연결하지 못해 마지막으로 저장해 둔 서가를 보여 드립니다. <button type="button" class="link" data-retry="1">다시 불러오기</button>`
-        : "";
+    const bad = { failed: "서가를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.", stale: "서버에 연결하지 못해 마지막으로 저장해 둔 서가를 보여 드립니다." }[status];
+    $("state").innerHTML = bad ? `${bad} <button type="button" class="link" data-retry="1">다시 불러오기</button>` : "";
   }
 
-  // 쇼윈도: 오늘의 책 한 권과 새로 들어온 책
-  function renderWindow() {
-    const el = $("display");
-    if (!books.length) {
-      el.innerHTML = status === "loading"
-        ? `<div class="feature"><span class="bk wait"></span></div>`
-        : `<p class="closed">${status === "failed" ? "지금은 책을 불러오지 못했습니다." : "첫 책을 기다리고 있습니다."} <a class="btn" href="register.html">책 추천하기</a></p>`;
-      return;
-    }
-    const daily = books[Math.floor(Date.parse(BD.today()) / 864e5) % books.length];   // 날마다 한 권씩 차례로
-    const b = books.find(x => x.title === BD.setting("windowBook").trim()) || daily;
-    const fresh = books.filter(x => x !== b).slice(-3).reverse();
-    el.innerHTML = `
-      <button type="button" class="feature" data-open="${esc(b.id)}">
-        ${cover(b)}
-        <span class="pop"><small>오늘 다시 펼칠 책</small><b>${esc(b.title)}</b>${b.desc ? `<span class="why">${esc(b.desc)}</span>` : ""}<small>${esc(who(b))} 추천</small></span>
-      </button>` + (fresh.length ? `
-      <div class="fresh"><p>새로 들어온 책</p>${fresh.map(x => `<button type="button" data-open="${esc(x.id)}" aria-label="${esc(x.title)}">${cover(x)}</button>`).join("")}</div>` : "");
+  // 오늘의 책: 관리자가 정한 책, 없으면 날마다 한 권씩 차례로
+  function renderToday() {
+    const el = $("today");
+    if (!books.length) { el.innerHTML = ""; return; }
+    const b = books.find(x => x.title === BD.setting("todayBook").trim()) || books[Math.floor(Date.parse(BD.today()) / 864e5) % books.length];
+    el.innerHTML = `<button type="button" data-open="${esc(b.id)}">${BD.cover(b.title, b.cat)}<span>
+      <small>오늘의 책</small><b>${esc(b.title)}</b>${b.desc ? `<q>${esc(b.desc)}</q>` : ""}<small>${esc(who(b))}</small></span></button>`;
+    BD.loadType("BD Quote", 400, b.desc);
   }
 
   function renderAll() {
-    renderChips(); renderSummary(); renderState(); renderShelf(); renderWindow(); renderPicker();
+    renderCats(); renderSummary(); renderState(); renderShelf(); renderToday(); renderPicker();
+    BD.loadType("BD Book", 700, books.map(b => b.title).join(""));
   }
 
   let loading = false;
@@ -132,7 +91,7 @@
     if (!books.length && cached) books = cached.books;
     status = "loading";
     renderAll();
-    const before = JSON.stringify([books, BD.setting("windowBook")]);
+    const mark = () => JSON.stringify([books, BD.setting("todayBook")]), before = mark();
     const slow = setTimeout(() => {
       if (!books.length) $("state").textContent = "조금만 기다려 주세요. 처음 연결할 때는 몇 초 걸릴 수 있습니다.";
     }, 3500);
@@ -144,8 +103,8 @@
     }
     clearTimeout(slow);
     loading = false;
-    if (JSON.stringify([books, BD.setting("windowBook")]) !== before) renderAll();
-    else { renderSummary(); renderState(); if (!books.length) { renderShelf(); renderWindow(); renderPicker(); } }   // 바뀐 것이 없으면 다시 그리지 않음
+    if (mark() !== before || !books.length) renderAll();      // 바뀐 것이 없으면 다시 그리지 않음
+    else { renderSummary(); renderState(); }
     if (openId && find(openId)) renderDetail(); else openFromHash();
   }
 
@@ -154,25 +113,24 @@
     const b = find(id);
     if (!b || busy.has(id)) return;
     busy.add(id);
-    const was = !!liked[id], before = b.likes;
+    const was = liked(id), before = b.likes;
     const paint = (on, n) => {
-      const cur = find(id);
+      const cur = find(id), acc = BD.account;
       if (cur) cur.likes = n;
-      if (on) liked[id] = true; else delete liked[id];
+      if (acc && liked(id) !== on) BD.setAccount({ ...acc, liked: on ? [...acc.liked, id] : acc.liked.filter(x => x !== id) });
       document.querySelectorAll(`[data-like="${CSS.escape(id)}"]`).forEach(el => {
         el.setAttribute("aria-pressed", on);
         el.setAttribute("aria-label", `좋아요 ${n}개`);
         el.textContent = likeText(on, n);
       });
-      renderSummary();
     };
     paint(!was, Math.max(0, before + (was ? -1 : 1)));
     try {
-      const res = await BD.write({ action: "like", id, url: b.url || id, voterId: BD.voterId(), unlike: was ? "1" : "0" });
-      if (typeof res.likes === "number") paint(!was, res.likes);   // 서버 숫자가 항상 기준
-      if (!res.demo) { store.set(KEYS.liked, liked); BD.writeCache(books); }
+      const res = await BD.write("like", { id, on: !was });
+      paint(!was, res.likes);                                 // 서버 숫자가 항상 기준
+      BD.writeCache(books);
     } catch (err) {
-      paint(was, before);
+      paint(was && !!BD.account, before);
       BD.toast(err.message);
     } finally { busy.delete(id); }
   }
@@ -182,32 +140,32 @@
   function renderDetail() {
     const b = find(openId);
     if (!b) return;
-    $("dCover").innerHTML = cover(b);
+    $("dCover").innerHTML = BD.cover(b.title, b.cat);
     $("dTitle").textContent = b.title;
     $("dBy").textContent = `${who(b)} 추천 · ${b.cat}`;
     $("dWhy").textContent = b.desc || "추천 이유가 아직 적혀 있지 않습니다.";
     $("dActions").innerHTML =
       likeButton(b, "btn line") +
-      (b.url ? `<a class="btn" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">도서 정보 보기</a>` : "") +
+      (b.url ? `<a class="btn line" href="${esc(b.url)}" target="_blank" rel="noopener noreferrer">도서 정보</a>` : "") +
       `<button type="button" class="btn line" data-mine="${esc(b.id)}">다시 읽기 기록</button>
-       <a class="btn line" href="studio.html?book=${encodeURIComponent(b.id)}">학습자료 만들기</a>
-       <button type="button" class="link" data-copy="1">이 책 링크 복사</button>`;
+       <a class="link" href="studio.html?book=${encodeURIComponent(b.id)}">학습자료 만들기</a>
+       <button type="button" class="link" data-copy="1">링크 복사</button>` +
+      (isMine(b) ? `<a class="link" href="register.html?edit=${encodeURIComponent(b.id)}">고치기</a><button type="button" class="link" data-remove="1">지우기</button>` : "");
     renderTalk(b);
   }
   function renderTalk(b) {
     $("dTalkTitle").textContent = `댓글 ${b.comments.length}`;
     $("dTalk").innerHTML = b.comments.length
-      ? b.comments.map(c => `<li><b>${esc(c.nick)}</b><small>${esc(c.date)}</small><br>${esc(c.text)}</li>`).join("")
-      : `<li class="muted">아직 댓글이 없습니다. 첫 감상을 남겨 보세요.</li>`;
+      ? b.comments.map(c => `<li><b>${esc(c.nick)}</b><small>${esc(c.date)}</small>${c.id && isMine(c) ? `<button type="button" class="link" data-untalk="${esc(c.id)}">지우기</button>` : ""}<p>${esc(c.text)}</p></li>`).join("")
+      : '<li class="muted">아직 댓글이 없습니다. 첫 감상을 남겨 보세요.</li>';
   }
   function openBook(id, toTalk) {
     if (!find(id)) return;
     openId = id;
     renderDetail();
-    $("talkNick").value = store.get(KEYS.nick, "");
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
-    (toTalk ? ($("talkNick").value ? $("talkText") : $("talkNick")) : $("dTitle")).focus();
+    $(toTalk ? "talkText" : "dTitle").focus();
     history.replaceState(null, "", "#book=" + encodeURIComponent(id));
   }
   function openFromHash() {
@@ -226,35 +184,62 @@
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
   $("dClose").onclick = () => dlg.close();
   window.addEventListener("hashchange", openFromHash);
+  document.addEventListener("account", () => { if (!busy.size) { renderShelf(); if (openId) renderDetail(); } });
 
-  $("talkForm").addEventListener("submit", async e => {
-    e.preventDefault();
-    const id = openId, nick = $("talkNick").value.trim(), text = $("talkText").value.trim();
-    if (!nick || !text || $("talkBtn").disabled) return;
+  async function sendTalk() {
+    const id = openId, text = $("talkText").value.trim();
+    if (!find(id) || !text || $("talkBtn").disabled) return;
     $("talkBtn").disabled = true;
     // 서버를 기다리지 않고 먼저 보여 주고, 저장에 실패하면 되돌립니다
-    const mineTalk = { nick, text, date: BD.today().replaceAll("-", ".") };
-    find(id).comments.push(mineTalk);
+    const { nick, id: by } = BD.account.member;
+    const temp = { id: "", by, nick, text, date: BD.today().replaceAll("-", ".") };
+    find(id).comments.push(temp);
     renderTalk(find(id));
     $("talkText").value = "";
     try {
-      const res = await BD.write(
-        { action: "comment", bookId: id, id, nick, text },
-        list => { const b = list.find(x => x.id === id); return b && b.comments.some(c => c.nick === nick && c.text === text); }
-      );
-      store.set(KEYS.nick, nick);
-      if (!res.demo) BD.writeCache(books);
-      BD.toast(res.demo ? "연습 모드: 화면에만 표시됩니다." : "댓글을 남겼습니다.");
+      const res = await BD.write("comment", { bookId: id, text },
+        list => { const b = list.find(x => x.id === id); return b && b.comments.some(c => c.by === by && c.text === text); });
+      if (res.comment) temp.id = res.comment.id;
+      if (openId === id) renderTalk(find(id));
+      BD.writeCache(books);
+      BD.toast("댓글을 남겼습니다.");
     } catch (err) {
       const b = find(id);
-      if (b) b.comments = b.comments.filter(c => c !== mineTalk);
+      if (b) b.comments = b.comments.filter(c => c !== temp);
       if (openId === id) {
         renderTalk(b);
         if (!$("talkText").value) $("talkText").value = text;   // 쓴 글은 입력칸에 돌려놓습니다
       }
       BD.toast(err.message);
     } finally { $("talkBtn").disabled = false; }
-  });
+  }
+  $("talkForm").addEventListener("submit", e => { e.preventDefault(); BD.asMember(sendTalk); });
+
+  async function removeTalk(btn) {
+    const id = openId;
+    if (!confirm("이 댓글을 지울까요? 되돌릴 수 없습니다.")) return;
+    btn.disabled = true;
+    try {
+      await BD.write("deleteComment", { id: btn.dataset.untalk });
+      const b = find(id);
+      b.comments = b.comments.filter(c => c.id !== btn.dataset.untalk);
+      BD.writeCache(books);
+      if (openId === id) renderTalk(b);
+    } catch (err) { btn.disabled = false; BD.toast(err.message); }
+  }
+  async function removeBook(btn) {
+    const id = openId;
+    if (!confirm("이 책과 달린 댓글을 모두 지울까요? 되돌릴 수 없습니다.")) return;
+    btn.disabled = true;
+    try {
+      await BD.write("deleteBook", { id });
+      books = books.filter(b => b.id !== id);
+      BD.writeCache(books);
+      dlg.close();
+      renderAll();
+      BD.toast("책을 지웠습니다.");
+    } catch (err) { btn.disabled = false; BD.toast(err.message); }
+  }
 
   /* ---------- 나의 백독 ---------- */
   let reads = store.get(KEYS.reads, {});   // { 책id: { title, list: [{ d, t }] } }
@@ -272,24 +257,22 @@
     $("readBook").innerHTML = [...opts].map(([id, t]) => `<option value="${esc(id)}">${esc(t)}${reads[id] && reads[id].list.length ? ` (${reads[id].list.length}독)` : ""}</option>`).join("") || `<option value="">${status === "loading" ? "서가를 불러오고 있습니다" : "아직 고를 책이 없습니다"}</option>`;
     $("readBook").value = pickId;
     $("readBtn").disabled = !pickId;
-    renderStamps();
+    renderCells();
   }
-  function renderStamps() {
-    const list = mine();
-    $("cardTitle").textContent = $("readBook").value ? (reads[pickId] || find(pickId)).title : "백독 카드";
-    $("count").textContent = `${list.length}독`;
-    const total = Math.max(100, Math.ceil(list.length / 10) * 10);
-    $("stamps").innerHTML = Array.from({ length: total }, (_, i) => i < list.length
+  // 원고지 백 칸. 읽을 때마다 한 칸씩 채워집니다
+  function renderCells() {
+    const list = mine(), total = Math.max(100, Math.ceil(list.length / 20) * 20);
+    $("cells").innerHTML = Array.from({ length: total }, (_, i) => i < list.length
       ? `<button type="button" data-i="${i}" aria-pressed="${i === stamp}" aria-label="${i + 1}번째 읽은 기록">${i + 1}</button>`
-      : `<span aria-hidden="true">${i + 1}</span>`).join("");
+      : "<i></i>").join("");
     const r = list[stamp];
     $("note").innerHTML = r
-      ? `${stamp + 1}번째 · ${esc(r.d.replaceAll("-", "."))}${r.t ? `<q>${esc(r.t)}</q>` : "<br>남긴 문장이 없습니다."} <button type="button" class="link" data-undo="1">이 도장 지우기</button>`
-      : "첫 도장을 찍어 보세요. 찍힌 도장을 누르면 그날 남긴 문장이 다시 보입니다.";
+      ? `<b>${stamp + 1}번째 읽은 날, ${esc(r.d.replaceAll("-", "."))}</b><p>${r.t ? esc(r.t) : "남긴 문장이 없습니다."}</p><button type="button" class="link" data-undo="1">이 칸 지우기</button>`
+      : "<p>아직 빈 원고지입니다. 채운 칸을 누르면 그날 남긴 문장이 다시 보입니다.</p>";
   }
   const saveReads = () => { if (!store.set(KEYS.reads, reads)) BD.toast("이 브라우저에는 기록을 저장할 수 없습니다. 시크릿 창인지 확인해 주세요."); };
 
-  $("readBook").onchange = e => { pickId = e.target.value; stamp = mine().length - 1; renderStamps(); };
+  $("readBook").onchange = e => { pickId = e.target.value; stamp = mine().length - 1; renderCells(); };
   $("readForm").addEventListener("submit", e => {
     e.preventDefault();
     if (!pickId) return;
@@ -301,12 +284,12 @@
     saveReads();
     renderPicker();
   });
-  $("stamps").onclick = e => {
+  $("cells").onclick = e => {
     const i = e.target.dataset.i;
     if (i === undefined) return;
     stamp = +i;
-    renderStamps();
-    $("stamps").children[stamp].focus();
+    renderCells();
+    $("cells").children[stamp].focus();
   };
   $("note").onclick = e => {
     if (!e.target.dataset.undo || !confirm(`${stamp + 1}번째 기록을 지울까요?`)) return;
@@ -347,14 +330,15 @@
 
   /* ---------- 공통 클릭 ---------- */
   document.addEventListener("click", async e => {
-    const el = e.target.closest("[data-like],[data-open],[data-cat],[data-retry],[data-reset],[data-mine],[data-copy]");
+    const el = e.target.closest("[data-like],[data-open],[data-retry],[data-reset],[data-mine],[data-copy],[data-remove],[data-untalk]");
     if (!el) return;
     const d = el.dataset;
-    if (d.like) toggleLike(d.like);
+    if (d.like) BD.asMember(() => toggleLike(d.like));
     else if (d.open) openBook(d.open, d.talk);
+    else if (d.untalk) removeTalk(el);
+    else if (d.remove) removeBook(el);
     else if (d.retry) load(true);
-    else if (d.cat !== undefined) { cat = d.cat; limit = SITE.booksPerPage; renderChips(); renderShelf(); $("chips").querySelector(`[data-cat="${cat}"]`).focus(); }
-    else if (d.reset) { cat = ""; $("search").value = ""; renderChips(); renderShelf(); }
+    else if (d.reset) { $("cat").value = ""; $("search").value = ""; restart(); }
     else if (d.mine) {
       pickId = d.mine; stamp = mine().length - 1;
       dlg.close();
@@ -370,7 +354,7 @@
   let timer;
   const restart = () => { limit = SITE.booksPerPage; renderShelf(); };
   $("search").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(restart, 120); });
-  $("sort").onchange = restart;
+  $("sort").onchange = $("cat").onchange = restart;
   $("more").onclick = () => {
     const from = limit;
     limit += SITE.booksPerPage;
@@ -378,6 +362,5 @@
     $("shelf").children[from]?.querySelector(".open").focus({ preventScroll: true });
   };
 
-  $("sheets").innerHTML = Object.keys(KINDS).map(k => `<a href="studio.html?kind=${k}">${kindIcon(k)}${KINDS[k].name}</a>`).join("");
   load();
 }

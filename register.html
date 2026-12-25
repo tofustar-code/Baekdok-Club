@@ -3,41 +3,44 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>추천 도서 등록 | 백독도서관</title>
+<title>책 추천 | 백독도서관</title>
 <meta name="description" content="거듭 읽고 싶은 책을 백독도서관 서가에 추천해 주세요.">
-<meta name="theme-color" content="#17463a">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <script defer src="js/config.js"></script>
 <script defer src="js/common.js"></script>
+<script defer src="js/account.js"></script>
 <script defer src="js/register.js"></script>
 </head>
 <body>
-<p class="demo-note">연습 모드입니다. 등록을 눌러도 실제 구글 시트에는 저장되지 않습니다.</p>
+<p class="demo-note">연습 모드입니다. 가입·등록·댓글은 이 브라우저에서만 보이고, 실제 구글 시트에는 저장되지 않습니다.</p>
 <header class="top">
-  <a class="brand" href="index.html"><span class="seal" aria-hidden="true">百</span>백독도서관</a>
+  <a class="brand" href="index.html">백독도서관</a>
   <nav aria-label="주요 메뉴">
     <a href="index.html#books">서가</a>
     <a href="index.html#mine">나의 백독</a>
     <a href="studio.html">학습자료</a>
-    <a class="cta" href="register.html" aria-current="page">책 추천하기</a>
+    <a href="register.html" aria-current="page">책 추천</a>
   </nav>
+  <button type="button" class="account" id="account">로그인</button>
 </header>
 
 <main>
-  <div class="fascia band">
-    <h1>책 추천하기</h1>
-    <p>거듭 읽고 싶은 책을 서가에 꽂아 주세요. 이름 대신 닉네임을, 학년·반 대신 동아리 기수를 적습니다.</p>
+  <div class="page-head band">
+    <h1 id="pageTitle">책 추천</h1>
+    <p>거듭 읽고 싶은 책을 서가에 꽂아 주세요. 추천한 사람은 가입할 때 정한 닉네임과 기수로 보입니다.</p>
   </div>
-  <div class="awning" aria-hidden="true"></div>
 
   <div class="band write">
     <form id="form">
+      <p class="warn" id="need" hidden>회원만 책을 추천할 수 있습니다. <button type="button" class="link" id="needLogin">로그인 또는 회원가입</button></p>
       <div class="fields">
-        <div class="f wide">
+        <div class="f">
           <label for="title">책 제목</label>
           <div class="with-btn">
             <input id="title" maxlength="80" required autocomplete="off">
@@ -45,31 +48,21 @@
           </div>
           <p class="warn" id="dup" hidden></p>
         </div>
-        <div class="f wide">
+        <div class="f">
           <label for="bookUrl">도서 링크</label>
           <input id="bookUrl" type="url" required autocomplete="off" placeholder="https://product.kyobobook.co.kr/detail/...">
           <small>교보문고, 알라딘, YES24 등에서 책 페이지를 연 뒤 주소창의 주소를 복사해 붙여넣어 주세요.</small>
           <p class="warn" id="urlWarn" hidden>검색 결과 화면의 주소입니다. 책을 한 번 더 눌러 들어간 페이지의 주소를 넣으면 더 정확합니다.</p>
         </div>
-        <div class="f wide">
+        <div class="f">
           <label for="category">주제</label>
           <select id="category" required><option value="">골라 주세요</option></select>
         </div>
         <div class="f">
-          <label for="cohort">동아리 기수</label>
-          <select id="cohort" required><option value="">골라 주세요</option></select>
-        </div>
-        <div class="f">
-          <label for="nickname">닉네임</label>
-          <input id="nickname" maxlength="25" required autocomplete="off" placeholder="예: 새벽책장">
-          <small>누구나 볼 수 있으니 실명은 쓰지 마세요.</small>
-        </div>
-        <div class="f wide">
           <label for="description">추천 이유 (선택)</label>
           <textarea id="description" maxlength="300" placeholder="다시 읽으니 새로 보인 점, 기억에 남은 장면, 함께 이야기하고 싶은 질문"></textarea>
           <small id="counter">0 / 300자</small>
         </div>
-        <div class="trap" aria-hidden="true"><label for="website">Website</label><input id="website" tabindex="-1" autocomplete="off"></div>
       </div>
       <div class="row form-end">
         <button class="btn" id="submit">서가에 꽂기</button>
@@ -79,14 +72,14 @@
     </form>
     <aside class="preview" aria-hidden="true">
       <div id="cover"></div>
-      <div class="pop"><b id="pTitle"></b><p id="pWhy"></p></div>
+      <b id="pTitle"></b><p class="muted" id="pBy"></p>
     </aside>
   </div>
 </main>
 
-<footer class="band">
-  <b>백독도서관</b>
-  <span>독서동아리 백독클럽 회원이 추천하는 책</span>
+<footer>
+  <span>백독도서관 · 독서동아리 백독클럽</span>
+  <a href="admin.html">관리자</a>
 </footer>
 </body>
 </html>
