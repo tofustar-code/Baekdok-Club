@@ -68,6 +68,15 @@
     $("state").innerHTML = bad ? `${bad} <button type="button" class="link" data-retry="1">다시 불러오기</button>` : "";
   }
 
+  // 책장: 최근에 꽂힌 책부터 책등으로 세웁니다. 키와 두께는 제목에 따라 늘 같게 정해집니다
+  function renderCase() {
+    $("caseBand").hidden = !books.length;
+    $("case").innerHTML = books.slice().reverse().slice(0, 34).map(b => {
+      const n = [...b.title].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 997, 7);
+      return `<button type="button" class="spine p${n % 4}" data-open="${esc(b.id)}" title="${esc(b.title)}" style="${BD.cover(b.title, b.cat).match(/style="([^"]*)"/)[1]};--h:${(76 + n % 23) / 100};--w:${42 + n % 5 * 5}px"><span>${esc(b.title)}</span></button>`;
+    }).join("") + '<a class="spine add" href="register.html"><span>책 추천하기</span></a>';
+  }
+
   // 오늘의 책: 관리자가 정한 책, 없으면 날마다 한 권씩 차례로
   function renderToday() {
     const el = $("today");
@@ -93,7 +102,7 @@
 
   function renderAll() {
     renderHero();
-    renderCats(); renderSummary(); renderState(); renderShelf(); renderToday(); renderPicker();
+    renderCats(); renderSummary(); renderState(); renderShelf(); renderCase(); renderToday(); renderPicker();
     BD.loadType("BD Book", 700, books.map(b => b.title).join(""));
   }
 
