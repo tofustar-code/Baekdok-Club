@@ -3,7 +3,13 @@
   const { $, store, KEYS, CAT_NAMES } = BD;
   const FIELDS = ["title", "bookUrl", "category", "description"];
   const params = new URLSearchParams(location.search), editId = params.get("edit");
-  CAT_NAMES.forEach(c => $("category").add(new Option(c, c)));
+  const fillCats = () => {
+    const cur = $("category").value;
+    $("category").length = 1;
+    CAT_NAMES.forEach(c => $("category").add(new Option(c, c)));
+    $("category").value = CAT_NAMES.includes(cur) ? cur : "";
+  };
+  fillCats();
 
   let known = (BD.readCache() || { books: [] }).books;
   const norm = s => String(s).replace(/\s+/g, "").toLowerCase();
@@ -89,5 +95,5 @@
   document.addEventListener("account", refresh);
 
   refresh();
-  BD.recentList().then(b => { known = b; fillEdit(); refresh(); }).catch(() => {});
+  BD.recentList().then(b => { known = b; fillCats(); fillEdit(); refresh(); }).catch(() => {});
 }

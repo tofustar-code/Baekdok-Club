@@ -21,7 +21,8 @@ window.DEMO = (() => {
   }
   const list = async fetchReal => {
     await ready(fetchReal);
-    return { ok: true, settings: { notice: db.settings.notice, todayBook: db.settings.todayBook, needCode: !!db.settings.joinCode },
+    const { joinCode, ...open } = db.settings;
+    return { ok: true, settings: { ...open, needCode: !!joinCode },
       books: db.books.filter(b => !b.hidden).map(b => ({ ...b, comments: db.comments.filter(c => c.bookId === b.id && !c.hidden) })) };
   };
 
@@ -63,9 +64,10 @@ window.DEMO = (() => {
       const m = get("members", p.id);
       if (p.op === "delete") drop("members", p.id);
       else if (p.op === "resetPin") return { pin: m.pin = String(2050 + Math.floor(Math.random() * 7000)) };
+      else if (p.op === "save") { Object.assign(m, { nick: p.nick, cohort: p.cohort }); db.books.forEach(b => { if (b.by === m.id) Object.assign(b, { nickname: p.nick, cohort: p.cohort }); }); db.comments.forEach(c => { if (c.by === m.id) c.nick = p.nick; }); }
       else m.stopped = p.op === "stop";
     },
-    adminSettings(p) { admin(p); db.settings = { notice: p.notice, todayBook: p.todayBook, joinCode: p.joinCode }; }
+    adminSettings(p) { admin(p); const { token, action, ...rest } = p; db.settings = { ...db.settings, ...rest }; return { settings: db.settings }; }
   };
   async function run(p) {
     await new Promise(r => setTimeout(r, 250));

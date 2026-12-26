@@ -7,9 +7,24 @@ const BD = (() => {
     reads: "baekdok_reads_v1"
   };
 
-  const CATS = SITE.categories;
+  // 책 주제: 관리자 페이지에서 바꾼 것이 있으면 그것을, 없으면 config.js의 것을 씁니다
+  let CATS = SITE.categories, lastCat = CATS[CATS.length - 1];
   const CAT_NAMES = CATS.map(c => c.name);
-  const lastCat = CATS[CATS.length - 1];
+  function parseCats(text) {
+    const lines = String(text || "").split("\n").map(l => l.trim()).filter(Boolean).slice(0, 30);
+    const names = lines.map(l => l.split(":")[0].trim()), spare = SITE.categories.filter(c => !names.includes(c.name));
+    const list = lines.map((l, i) => {
+      const same = SITE.categories.find(c => c.name === names[i]), look = same || spare.shift() || SITE.categories[i % SITE.categories.length];
+      const words = l.includes(":") ? l.slice(l.indexOf(":") + 1).split(",").map(w => w.trim()).filter(Boolean) : same ? same.words : [names[i]];
+      return { name: names[i], cover: look.cover, ink: look.ink, words };
+    }).filter((c, i) => c.name && names.indexOf(c.name) === i);
+    return list.length ? list : SITE.categories;
+  }
+  function useCats(text) {
+    CATS = parseCats(text);
+    lastCat = CATS[CATS.length - 1];
+    CAT_NAMES.splice(0, CAT_NAMES.length, ...CATS.map(c => c.name));
+  }
   const catOf = name => CATS.find(c => c.name === name) || lastCat;
 
   // 내 컴퓨터에서 열었을 때는 연습 모드: 실제 구글 시트에 쓰지 않습니다
@@ -119,6 +134,7 @@ const BD = (() => {
   // 관리자 페이지의 설정(공지, 오늘의 책, 가입 코드 필요 여부)
   let settings = (readCache() || {}).settings || {};
   const setting = name => settings[name] || "";
+  useCats(setting("categories"));
 
   // 읽기: 실패하면 잠깐 쉬었다가(한꺼번에 몰리지 않게) 다른 방식으로 한 번 더 시도해도 안전합니다
   async function list() {
@@ -130,8 +146,9 @@ const BD = (() => {
       data = await jsonp(url, 12000);
     }
     if (!data || !data.ok || !Array.isArray(data.books)) throw new Error("bad response");
-    const books = data.books.map(toBook);
     settings = data.settings || {};
+    useCats(setting("categories"));
+    const books = data.books.map(toBook);
     store.set(KEYS.cache, { at: Date.now(), books, settings });
     showNotice();
     return books;
@@ -219,6 +236,15 @@ const BD = (() => {
     p.textContent = text;
   }
 
+  // 화면을 오래 두었다가 돌아오면 새 내용을 받습니다
+  function onReturn(run, minutes = 10) {
+    let left = 0;
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) left = Date.now();
+      else if (left && Date.now() - left > minutes * 6e4 && !document.querySelector("dialog[open]")) { left = 0; run(); }
+    });
+  }
+
   let toastTimer;
   function toast(msg) {
     let el = $("toast");
@@ -261,11 +287,12 @@ const BD = (() => {
 
   if (demo) document.documentElement.classList.add("demo");
   showNotice();
-  loadType("BD Head", 700, [...document.querySelectorAll(".brand,main h1,main h2")].map(el => el.textContent).join("") + "로그인 회원가입 내 계정 책 댓글 회원 설정 추천한 책 고치기 정보");
+  const headType = () => loadType("BD Head", 700, [...document.querySelectorAll(".brand,main h1,main h2")].map(el => el.textContent).join("") + "로그인 회원가입 내 계정 책 댓글 회원 설정 추천한 책 고치기 정보");
+  headType();
 
   return {
-    KEYS, CAT_NAMES, $, esc, store, demo, today, safeURL, toBook, toComment, list, recentList, write, readCache, writeCache, addToCache,
-    setting, setAccount, cover, loadType, toast, copy, saveFile,
+    KEYS, CAT_NAMES, useCats, onReturn, $, esc, store, demo, today, safeURL, toBook, toComment, list, recentList, write, readCache, writeCache, addToCache,
+    setting, setAccount, cover, loadType, headType, toast, copy, saveFile,
     get account() { return account; }
   };
 })();

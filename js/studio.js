@@ -23,11 +23,8 @@
 도서명: ${$("bookTitle").value.trim() || "(제목 없음)"}${b ? `\n분야: ${b.cat}` : ""}
 책 소개와 메모: ${$("source").value.trim() || "제공된 정보 없음"}
 
-제작 지침: ${KINDS[kind].guide}.
-- 중학생이 이해하기 쉬운 정확하고 간결한 표현을 사용해.
-- 책에 없는 사실이나 인용문을 지어내지 말고, 불확실한 내용은 표시해.
-- 책의 문장을 길게 옮기지 말고 핵심을 자기 말로 요약해.
-- 제작 안내나 서론 없이 완성된 학습자료만 출력해.`;
+제작 지침: ${(BD.setting("guide_" + kind) || KINDS[kind].guide).replace(/\.$/, "")}.
+${BD.setting("guide_common") || COMMON_GUIDE}`;
   }
   function pick(id) {
     const b = books.find(x => x.id === id);

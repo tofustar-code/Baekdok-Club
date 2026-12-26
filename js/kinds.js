@@ -1,4 +1,4 @@
-/* 학습자료 다섯 종류: 이름, 아이콘, ChatGPT 제작 지침 */
+/* 학습자료 다섯 종류: 이름, 아이콘, ChatGPT 제작 지침. 지침은 관리자 페이지의 '설정'에서 바꿀 수 있고, 여기 적힌 것은 기본값입니다 */
 const KINDS = {
   carousel: {
     name: "카드뉴스",
@@ -26,4 +26,9 @@ const KINDS = {
     icon: `<rect x="22" y="10" width="48" height="34" fill="#22345c"/><rect x="10" y="30" width="52" height="38" fill="#fff" stroke="#1d2433" stroke-width="3"/><path d="M30 43c0-8 13-8 13 0 0 5-6 5-6 10M37 58v1" fill="none" stroke="#c4574a" stroke-width="4"/>`
   }
 };
+// 모든 종류에 함께 붙는 지침
+const COMMON_GUIDE = `- 중학생이 이해하기 쉬운 정확하고 간결한 표현을 사용해.
+- 책에 없는 사실이나 인용문을 지어내지 말고, 불확실한 내용은 표시해.
+- 책의 문장을 길게 옮기지 말고 핵심을 자기 말로 요약해.
+- 제작 안내나 서론 없이 완성된 학습자료만 출력해.`;
 const kindIcon = k => `<svg viewBox="0 0 80 80" aria-hidden="true">${KINDS[k].icon}</svg>`;

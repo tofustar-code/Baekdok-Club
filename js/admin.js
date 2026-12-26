@@ -1,3 +1,8 @@
+// 다른 사이트가 관리자 화면을 몰래 끼워 넣지 못하게 합니다.
+if (window.top !== window) {
+  document.documentElement.replaceChildren();
+  throw new Error("허용되지 않는 화면입니다.");
+}
 /* 관리자 페이지: 책, 댓글, 회원, 설정. 권한은 서버가 요청마다 다시 확인합니다 */
 {
   const { $, esc } = BD;
@@ -24,18 +29,19 @@
     $("loginBtn").disabled = true;
     $("loginMsg").textContent = "확인하고 있습니다.";
     try {
-      token = (await BD.write("adminLogin", { password: $("password").value })).token;
+      const res = await BD.write("adminLogin", { password: $("password").value });
+      token = res.token;
       try { sessionStorage.setItem(KEY, token); } catch {}
       $("password").value = "";
-      await load();
+      await load(res.data);
     } catch (err) { $("loginMsg").textContent = err.message; }
     finally { $("loginBtn").disabled = false; }
   });
 
-  async function load() {
+  async function load(given) {
     $("reload").disabled = true;
     try {
-      data = await call("adminData");
+      data = given || await call("adminData");
       $("gate").hidden = true;
       $("loginMsg").textContent = "";
       $("panel").hidden = $("tabs").hidden = $("logout").hidden = false;
@@ -64,7 +70,7 @@
       name: "회원", items: () => data.members.slice().reverse(), text: m => `${m.nick} ${m.cohort}`,
       row: m => `<div class="item${m.stopped ? " off" : ""}"><div><b>${esc(m.nick)}</b>${m.stopped ? "<em>정지</em>" : ""}
         <small>${esc(m.cohort)} · ${esc(m.joined)} 가입 · 추천 ${data.books.filter(b => b.by === m.id).length}권 · 댓글 ${data.comments.filter(c => c.by === m.id).length}개</small></div>
-        <div class="ops">${act("resetPin", m.id, "새 핀번호")}${act(m.stopped ? "resume" : "stop", m.id, m.stopped ? "정지 풀기" : "이용 정지")}${act("delete", m.id, "탈퇴시키기")}</div></div>`
+        <div class="ops">${act("edit", m.id, "고치기")}${act("resetPin", m.id, "새 핀번호")}${act(m.stopped ? "resume" : "stop", m.id, m.stopped ? "정지 풀기" : "이용 정지")}${act("delete", m.id, "탈퇴시키기")}</div></div>`
     }
   };
 
@@ -94,7 +100,7 @@
     const btn = e.target.closest("[data-op]");
     if (!btn) return;
     const { op, id } = btn.dataset, kind = tab, x = data[kind].find(i => i.id === id);
-    if (op === "edit") return openEdit(x);
+    if (op === "edit") return kind === "members" ? openPerson(x) : openEdit(x);
     const ask = ASK[kind][op];
     if (ask && !confirm(ask(x))) return;
     btn.disabled = true;
@@ -112,9 +118,9 @@
   };
 
   /* ---------- 책 고치기 ---------- */
-  BD.CAT_NAMES.forEach(c => $("eCat").add(new Option(c, c)));
   function openEdit(b) {
     editing = b.id;
+    $("eCat").replaceChildren(...BD.CAT_NAMES.map(c => new Option(c, c)));
     $("eTitle").value = b.title; $("eCat").value = BD.toBook(b).cat; $("eUrl").value = b.bookUrl; $("eDesc").value = b.description;
     $("edit").showModal();
   }
@@ -131,10 +137,42 @@
     } catch (err) { BD.toast(err.message); }
     finally { $("eSave").disabled = false; }
   });
-  $("edit").addEventListener("click", e => { if (e.target === $("edit") || "close" in e.target.dataset) $("edit").close(); });
+  for (const id of ["edit", "person"]) $(id).addEventListener("click", e => { if (e.target === $(id) || "close" in e.target.dataset) $(id).close(); });
+
+  /* ---------- 회원 고치기 ---------- */
+  function openPerson(m) {
+    editing = m.id;
+    $("pNick").value = m.nick; $("pCohort").value = m.cohort;
+    $("person").showModal();
+  }
+  $("personForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const change = { nick: $("pNick").value.trim(), cohort: $("pCohort").value.trim() }, id = editing;
+    $("pSave").disabled = true;
+    try {
+      await call("adminMember", { op: "save", id, ...change });
+      Object.assign(data.members.find(m => m.id === id), change);
+      data.books.forEach(b => { if (b.by === id) Object.assign(b, { nickname: change.nick, cohort: change.cohort }); });
+      data.comments.forEach(c => { if (c.by === id) c.nick = change.nick; });
+      $("person").close();
+      render();
+      BD.toast("고쳤습니다.");
+    } catch (err) { BD.toast(err.message); }
+    finally { $("pSave").disabled = false; }
+  });
 
   /* ---------- 설정 ---------- */
+  const GUIDES = { common: ["모든 자료에 붙는 지침", COMMON_GUIDE], ...Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, [v.name, v.guide]])) };
+  $("guides").innerHTML = Object.entries(GUIDES).map(([k, [name, guide]]) => `<div class="f"><label for="guide_${k}">${name}</label><textarea id="guide_${k}" rows="4" maxlength="${k === "common" ? 1500 : 800}" placeholder="${esc(guide)}"></textarea></div>`).join("");
+  const MORE = { slogan: "slogan_", intro: "intro_", cohortFrom: "cohortFrom", cohortTo: "cohortTo", categories: "categories", ...Object.fromEntries(Object.keys(GUIDES).map(k => ["guide_" + k, "guide_" + k])) };
+  $("cohortFrom").placeholder = SITE.cohortFrom; $("cohortTo").placeholder = SITE.cohortTo;
+  const firstCats = SITE.categories.map(c => `${c.name}: ${c.words.join(", ")}`).join("\n");
+  $("categories").placeholder = firstCats;
+  const newServer = () => BD.demo || "slogan" in data.settings;     // 서버 코드가 예전 것이면 새 설정은 저장되지 않습니다
   function fillSettings() {
+    BD.useCats(data.settings.categories);
+    for (const [k, id] of Object.entries(MORE)) $(id).value = data.settings[k] || "";
+    if (!data.settings.categories) $("categories").value = firstCats;
     const s = data.settings, titles = [...new Set(data.books.filter(b => !b.hidden).map(b => b.title))];
     $("notice_").value = s.notice;
     $("joinCode").value = s.joinCode;
@@ -144,15 +182,25 @@
   $("settings").addEventListener("submit", async e => {
     e.preventDefault();
     const s = { notice: $("notice_").value.trim(), todayBook: $("todayBook").value, joinCode: $("joinCode").value.trim() };
+    for (const [k, id] of Object.entries(MORE)) s[k] = $(id).value.trim();
+    if (s.categories === firstCats) s.categories = "";
+    const from = +s.cohortFrom || SITE.cohortFrom, to = +s.cohortTo || SITE.cohortTo;
+    if (from > to || to - from >= 100) return BD.toast("첫 기수와 마지막 기수를 확인해 주세요. 100개까지 넣을 수 있습니다.");
+    if (s.slogan.split("\n").some(l => l.trim().length > 7) || s.slogan.split("\n").length > 4) return BD.toast("표어는 한 줄에 7자까지, 네 줄까지 적어 주세요.");
+    if (!newServer() && Object.keys(MORE).some(k => s[k] !== (data.settings[k] || ""))) return BD.toast("표어, 기수, 주제, 지침은 구글 서버를 새 버전으로 배포한 뒤에 바꿀 수 있습니다.");
     $("saveSettings").disabled = true;
-    try { await call("adminSettings", s); data.settings = s; BD.toast("설정을 저장했습니다."); }
+    try { await call("adminSettings", s); data.settings = s; BD.useCats(s.categories); dirty = false; BD.toast("설정을 저장했습니다."); }
     catch (err) { BD.toast(err.message); }
     finally { $("saveSettings").disabled = false; }
   });
 
-  $("tabs").onclick = e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; $("find").value = ""; fillSettings(); render(); } };
+  $("tabs").onclick = e => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; $("find").value = ""; render(); } };
+  // 저장하지 않은 설정이 있으면 창을 닫을 때 알려 줍니다
+  let dirty = false;
+  $("settings").addEventListener("input", () => { dirty = true; });
+  window.addEventListener("beforeunload", e => { if (dirty) e.preventDefault(); });
   $("find").oninput = render;
-  $("reload").onclick = () => load().then(() => BD.toast("새로 불러왔습니다."), err => BD.toast(err.message));
+  $("reload").onclick = () => load().then(() => { dirty = false; }).then(() => BD.toast("새로 불러왔습니다."), err => BD.toast(err.message));
   $("logout").onclick = () => leave("로그아웃했습니다.");
 
   if (token) load().catch(err => { $("loginMsg").textContent = err.message; });

@@ -9,6 +9,9 @@
 <meta property="og:title" content="백독도서관">
 <meta property="og:description" content="독서동아리 백독클럽 회원이 추천하는 책">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<script defer src="js/inapp.js"></script>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
@@ -34,8 +37,8 @@
 
 <main>
   <section class="hero band">
-    <h1 aria-label="백 권의 스쳐 가는 책보다, 백 번 새기는 한 권의 책."><span class="paper slogan" aria-hidden="true"><i>백</i><i></i><i>권</i><i>의</i><i></i><i>스</i><i>쳐</i><i class="sep"></i><i>가</i><i>는</i><i></i><i>책</i><i>보</i><i>다</i><i>,</i><i>백</i><i></i><i>번</i><i></i><i>새</i><i>기</i><i>는</i><i class="sep"></i><i>한</i><i></i><i>권</i><i>의</i><i></i><i>책</i><i>.</i></span></h1>
-    <p>독서동아리 백독클럽 회원이 거듭 읽고 추천한 책을 모았습니다.</p>
+    <h1 id="hero" aria-label="백 권의 스쳐 가는 책보다, 백 번 새기는 한 권의 책."><span class="paper slogan" id="slogan" aria-hidden="true"><i>백</i><i></i><i>권</i><i>의</i><i></i><i>스</i><i>쳐</i><i class="sep"></i><i>가</i><i>는</i><i></i><i>책</i><i>보</i><i>다</i><i>,</i><i>백</i><i></i><i>번</i><i></i><i>새</i><i>기</i><i>는</i><i class="sep"></i><i>한</i><i></i><i>권</i><i>의</i><i></i><i>책</i><i>.</i></span></h1>
+    <p id="intro">독서동아리 백독클럽 회원이 거듭 읽고 추천한 책을 모았습니다.</p>
   </section>
 
   <section class="today band" aria-label="오늘의 책"><div id="today"></div></section>

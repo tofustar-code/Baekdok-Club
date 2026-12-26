@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>관리자 | 백독도서관</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://fonts.googleapis.com https://script.google.com https://script.googleusercontent.com; form-action 'self'; base-uri 'none'">
 <meta name="description" content="백독도서관 관리자 페이지">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
@@ -15,6 +17,7 @@
 <link rel="stylesheet" href="css/style.css">
 <script defer src="js/config.js"></script>
 <script defer src="js/common.js"></script>
+<script defer src="js/kinds.js"></script>
 <script defer src="js/admin.js"></script>
 </head>
 <body>
@@ -52,11 +55,28 @@
       <div class="f"><label for="notice_">공지</label><input id="notice_" maxlength="200"><small>모든 화면 맨 위에 보입니다. 비우면 보이지 않습니다.</small></div>
       <div class="f"><label for="todayBook">오늘의 책</label><select id="todayBook"></select><small>첫 화면에 소개할 책입니다.</small></div>
       <div class="f"><label for="joinCode">가입 코드</label><input id="joinCode" maxlength="40" autocomplete="off"><small>적어 두면 이 코드를 아는 사람만 가입할 수 있습니다. 비우면 누구나 가입할 수 있습니다.</small></div>
+      <h3>첫 화면</h3>
+      <div class="f"><label for="slogan_">표어</label><textarea id="slogan_" rows="4" maxlength="60" placeholder="백 권의 스쳐&#10;가는 책보다,&#10;백 번 새기는&#10;한 권의 책."></textarea><small>원고지에 쓰는 글입니다. 한 줄에 7자까지, 네 줄까지 적습니다.</small></div>
+      <div class="f"><label for="intro_">소개 글</label><input id="intro_" maxlength="120" placeholder="독서동아리 백독클럽 회원이 거듭 읽고 추천한 책을 모았습니다."></div>
+      <h3>가입과 책 주제</h3>
+      <div class="two"><div class="f"><label for="cohortFrom">첫 기수</label><input id="cohortFrom" type="number" min="1" max="999"></div><div class="f"><label for="cohortTo">마지막 기수</label><input id="cohortTo" type="number" min="1" max="999"></div></div>
+      <div class="f"><label for="categories">책 주제</label><textarea id="categories" rows="12" maxlength="2000"></textarea><small>한 줄에 하나씩 ‘이름: 낱말, 낱말’로 적습니다. 책에 적힌 주제에 그 낱말이 있으면 이 주제로 모읍니다. 이름을 바꿀 때는 예전 이름을 낱말에 적어 두세요. 어디에도 맞지 않는 책은 맨 마지막 주제에 들어갑니다.</small></div>
+      <details class="guides"><summary>학습자료 요청문 지침</summary><div id="guides"></div></details>
+      <p class="muted">흐리게 보이는 것은 기본값입니다. 칸을 비우면 기본값을 씁니다.</p>
       <button class="btn" id="saveSettings">저장</button>
     </form>
   </section>
 </main>
 
+<dialog id="person" aria-labelledby="personTitle">
+  <button type="button" class="x" data-close aria-label="닫기">×</button>
+  <h2 id="personTitle">회원 정보 고치기</h2>
+  <form id="personForm">
+    <div class="f"><label for="pNick">닉네임</label><input id="pNick" maxlength="20" required autocomplete="off"></div>
+    <div class="f"><label for="pCohort">기수</label><input id="pCohort" maxlength="20" required autocomplete="off"><small>이 회원이 추천한 책과 댓글의 이름도 함께 바뀝니다.</small></div>
+    <button class="btn" id="pSave">저장</button>
+  </form>
+</dialog>
 <dialog id="edit" aria-labelledby="editTitle">
   <button type="button" class="x" data-close aria-label="닫기">×</button>
   <h2 id="editTitle">책 정보 고치기</h2>

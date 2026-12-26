@@ -20,13 +20,14 @@
       <p class="muted">핀번호를 잊었다면 동아리 선생님께 새 핀번호를 받아 주세요.</p>`),
     signup: () => {
       const gens = ["선생님"];
-      for (let g = SITE.cohortFrom; g <= SITE.cohortTo; g++) gens.push(`${g}기`);
+      const from = +BD.setting("cohortFrom") || SITE.cohortFrom, to = +BD.setting("cohortTo") || SITE.cohortTo;
+      for (let g = from; g <= to && g < from + 100; g++) gens.push(`${g}기`);
       return frame("회원가입", `<form>
         <div class="f"><label for="mNick">닉네임</label><input id="mNick" maxlength="20" required autocomplete="username" placeholder="예: 새벽책장"><small>누구나 볼 수 있으니 실명은 쓰지 마세요.</small></div>
         <div class="f"><label for="mCohort">동아리 기수</label><select id="mCohort" required><option value="">골라 주세요</option>${gens.map(g => `<option>${g}</option>`).join("")}</select></div>
         ${pin("mPin", "핀번호", "new-password", "숫자 4~6자리. 휴대폰이나 은행에서 쓰는 번호는 피해 주세요.")}
         ${pin("mPin2", "핀번호 한 번 더", "new-password")}
-        ${BD.setting("needCode") ? '<div class="f"><label for="mCode">가입 코드</label><input id="mCode" maxlength="40" required autocomplete="off"><small>동아리 선생님께 받은 코드를 적어 주세요.</small></div>' : ""}
+        <div class="f"><label for="mCode">가입 코드${BD.setting("needCode") ? "" : " (받은 경우)"}</label><input id="mCode" maxlength="40" ${BD.setting("needCode") ? "required" : ""} autocomplete="off"><small>동아리 선생님께 받은 코드를 적어 주세요.</small></div>
         ${end("가입하기")}</form>
         <p class="switch">이미 가입했나요? <button type="button" class="link" data-view="login">로그인</button></p>`);
     },
@@ -53,7 +54,7 @@
     say("확인하고 있습니다.");
     try {
       const res = await (now === "login" ? BD.write("login", { nick: val("mNick"), pin: val("mPin") })
-        : now === "signup" ? BD.write("signup", { nick: val("mNick"), cohort: val("mCohort"), pin: val("mPin"), code: $("mCode") ? val("mCode") : "" })
+        : now === "signup" ? BD.write("signup", { nick: val("mNick"), cohort: val("mCohort"), pin: val("mPin"), code: val("mCode") })
         : BD.write("changePin", { pin: val("mPin"), newPin: val("mNew") }));
       BD.setAccount(res);
       const next = after;

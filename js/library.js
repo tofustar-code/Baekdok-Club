@@ -78,7 +78,21 @@
     BD.loadType("BD Quote", 400, b.desc);
   }
 
+  // 첫 화면의 표어(원고지)와 소개 글. 표어는 한 줄에 7자까지, 두 줄이 한 행이 됩니다
+  const firstHero = $("slogan").innerHTML, firstIntro = $("intro").textContent, firstLabel = $("hero").getAttribute("aria-label");
+  let slogan = "";
+  function renderHero() {
+    $("intro").textContent = BD.setting("intro") || firstIntro;
+    const text = BD.setting("slogan").trim();
+    if (text === slogan) return;
+    slogan = text;
+    $("hero").setAttribute("aria-label", text.replace(/\s*\n\s*/g, " ") || firstLabel);
+    $("slogan").innerHTML = text ? text.split("\n").slice(0, 4).map((line, i) => [...line.trim().slice(0, 7).padEnd(7)].map(c => `<i>${esc(c.trim())}</i>`).join("") + (i % 2 ? "" : '<i class="sep"></i>')).join("") : firstHero;
+    BD.headType();
+  }
+
   function renderAll() {
+    renderHero();
     renderCats(); renderSummary(); renderState(); renderShelf(); renderToday(); renderPicker();
     BD.loadType("BD Book", 700, books.map(b => b.title).join(""));
   }
@@ -91,7 +105,7 @@
     if (!books.length && cached) books = cached.books;
     status = "loading";
     renderAll();
-    const mark = () => JSON.stringify([books, BD.setting("todayBook")]), before = mark();
+    const mark = () => JSON.stringify([books, ["todayBook", "slogan", "intro", "categories"].map(BD.setting)]), before = mark();
     const slow = setTimeout(() => {
       if (!books.length) $("state").textContent = "조금만 기다려 주세요. 처음 연결할 때는 몇 초 걸릴 수 있습니다.";
     }, 3500);
@@ -363,4 +377,5 @@
   };
 
   load();
+  BD.onReturn(() => load(true));
 }
