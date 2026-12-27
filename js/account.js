@@ -40,6 +40,7 @@
   function show(name) {
     view = name;
     dlg.innerHTML = VIEWS[name]();
+    if (name !== "signup") dlg.append(window.appInstall?.("btn line install") || "");
     if (!dlg.open) dlg.showModal();
     if (name !== "mine") $("mNick").focus();
   }

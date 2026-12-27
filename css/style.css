@@ -147,6 +147,7 @@ dialog form{display:grid;gap:16px;margin-top:18px}
 .x{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;background:none;font-size:26px;line-height:1}
 .x:hover{background:var(--mist)}
 .switch{margin-top:10px}
+.install{width:100%;margin-top:14px}
 .switch+.muted{font-size:14px}
 .detail{display:grid;grid-template-columns:170px minmax(0,1fr);gap:36px}
 .why{margin:18px 0 22px;font-size:17px;line-height:1.85;white-space:pre-line}
