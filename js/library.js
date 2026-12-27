@@ -1,6 +1,7 @@
 /* 첫 화면: 오늘의 책, 서가, 책 상세와 댓글, 나의 백독 */
 {
   const { $, esc, store, KEYS, CAT_NAMES } = BD;
+  const newTag = day => BD.newTag?.(day) || "";
   let books = [];
   let status = "loading";           // loading | ready | stale(저장본) | failed
   let openId = "", limit = SITE.booksPerPage;
@@ -31,7 +32,7 @@
     <article class="entry">
       <button type="button" class="open" data-open="${esc(b.id)}">
         ${BD.cover(b.title, b.cat)}
-        <span><b>${esc(b.title)}</b><small>${esc(who(b))} · ${esc(b.cat)}</small>${b.desc ? `<span class="excerpt">${esc(b.desc)}</span>` : ""}</span>
+        <span><b>${esc(b.title)}${newTag(b.created)}</b><small>${esc(who(b))} · ${esc(b.cat)}</small>${b.desc ? `<span class="excerpt">${esc(b.desc)}</span>` : ""}</span>
       </button>
       <div class="meta">${likeButton(b, "quiet")}<button type="button" class="quiet" data-open="${esc(b.id)}" data-talk="1">댓글 ${b.comments.length}</button></div>
     </article>`;
@@ -179,7 +180,7 @@
   function renderTalk(b) {
     $("dTalkTitle").textContent = `댓글 ${b.comments.length}`;
     $("dTalk").innerHTML = b.comments.length
-      ? b.comments.map(c => `<li><b>${esc(c.nick)}</b><small>${esc(c.date)}</small>${c.id && isMine(c) ? `<button type="button" class="link" data-untalk="${esc(c.id)}">지우기</button>` : ""}<p>${esc(c.text)}</p></li>`).join("")
+      ? b.comments.map(c => `<li><b>${esc(c.nick)}</b><small>${esc(c.date)}</small>${newTag(c.date)}${c.id && isMine(c) ? `<button type="button" class="link" data-untalk="${esc(c.id)}">지우기</button>` : ""}<p>${esc(c.text)}</p></li>`).join("")
       : '<li class="muted">아직 댓글이 없습니다. 첫 감상을 남겨 보세요.</li>';
   }
   function openBook(id, toTalk) {

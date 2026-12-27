@@ -48,6 +48,12 @@ const BD = (() => {
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   }
 
+  // 올린 지 7일이 안 된 책과 댓글에 붙는 'new'. 날짜는 2026-12-27이나 2026.12.27
+  function newTag(day) {
+    const n = (Date.parse(today()) - Date.parse(String(day).slice(0, 10).replaceAll(".", "-"))) / 864e5;
+    return n >= 0 && n < 7 ? ' <span class="new">new</span>' : "";
+  }
+
   function safeURL(v) {
     try {
       const u = new URL(String(v).trim());
@@ -291,7 +297,7 @@ const BD = (() => {
   headType();
 
   return {
-    KEYS, CAT_NAMES, useCats, onReturn, $, esc, store, demo, today, safeURL, toBook, toComment, list, recentList, write, readCache, writeCache, addToCache,
+    KEYS, CAT_NAMES, useCats, onReturn, $, esc, store, demo, today, newTag, safeURL, toBook, toComment, list, recentList, write, readCache, writeCache, addToCache,
     setting, setAccount, cover, loadType, headType, toast, copy, saveFile,
     get account() { return account; }
   };

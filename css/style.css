@@ -101,6 +101,7 @@ footer{display:flex;justify-content:space-between;gap:20px;padding:26px var(--si
 .open{display:grid;grid-template-columns:92px minmax(0,1fr);gap:20px;width:100%;padding:0;border:0;background:none;text-align:left}
 .open b{display:block;font:700 20px/1.45 var(--serif)}
 .open small{display:block;margin:2px 0 8px}
+.new{display:inline-block;vertical-align:middle;padding:0 8px;border-radius:5px;background:var(--red);color:#fff;font:700 13px/1.6 var(--body)}
 .excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:15px;line-height:1.7}
 .meta{display:flex;gap:18px;padding-left:112px}
 .quiet{min-height:44px;padding:0;border:0;background:none;color:var(--soft);font-size:15px}
