@@ -14,11 +14,11 @@
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=2">
 <script defer src="js/config.js"></script>
-<script defer src="js/common.js"></script>
+<script defer src="js/common.js?v=2"></script>
 <script defer src="js/kinds.js"></script>
-<script defer src="js/admin.js"></script>
+<script defer src="js/admin.js?v=2"></script>
 </head>
 <body>
 <p class="demo-note">연습 모드입니다. 가입·등록·댓글은 이 브라우저에서만 보이고, 실제 구글 시트에는 저장되지 않습니다.</p>
@@ -37,8 +37,8 @@
   <section class="band gate" id="gate">
     <h1>관리자</h1>
     <form id="loginForm">
-      <div class="f"><label for="password">관리자 비밀번호</label><input id="password" type="password" required autocomplete="current-password"></div>
-      <button class="btn" id="loginBtn">들어가기</button>
+      <div class="f"><label for="password">관리자 비밀번호</label><input id="password" type="password" required autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+      <div class="row"><button class="btn" id="loginBtn">들어가기</button><button type="button" class="link" id="showPw" aria-pressed="false">비밀번호 보기</button></div>
       <p class="msg" id="loginMsg" role="status"></p>
       <p class="muted">비밀번호는 구글 시트의 ‘백독도서관 → 관리자 비밀번호 정하기’에서 정하고 바꿉니다.</p>
     </form>

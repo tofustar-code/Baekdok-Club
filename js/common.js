@@ -50,7 +50,7 @@ const BD = (() => {
 
   // 올린 지 7일이 안 된 책과 댓글에 붙는 'new'. 날짜는 2026-12-27이나 2026.12.27
   function newTag(day) {
-    const n = (Date.parse(today()) - Date.parse(String(day).slice(0, 10).replaceAll(".", "-"))) / 864e5;
+    const n = (Date.parse(today()) - Date.parse(String(day).slice(0, 10).replace(/\./g, "-"))) / 864e5;
     return n >= 0 && n < 7 ? ' <span class="new">new</span>' : "";
   }
 
@@ -179,7 +179,7 @@ const BD = (() => {
         const books = await list().catch(() => null);
         if (books && landed(books)) return { ok: true };
       }
-      throw new Error("서버 응답을 확인하지 못했습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 시도해 주세요.");
+      throw Object.assign(new Error("서버 응답을 확인하지 못했습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 시도해 주세요."), { code: "network" });
     }
     if (res && res.ok) return res;
     const err = new Error((res && res.message) || "저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
@@ -191,7 +191,8 @@ const BD = (() => {
   // 연습 모드: 가짜 서버를 불러와 이 브라우저 안에서만 저장합니다
   let practicing;
   function practice() {
-    practicing ||= new Promise((resolve, reject) => {
+    // '||=' 같은 새 문법은 오래된 태블릿에서 파일 전체를 멈추게 하므로 이 파일에서는 쓰지 않습니다
+    practicing = practicing || new Promise((resolve, reject) => {
       const s = document.createElement("script");
       s.src = "js/demo.js";
       s.onload = () => resolve(window.DEMO);

@@ -9,10 +9,12 @@ if (window.top !== window) {
   const KEY = "baekdok_admin";          // 창을 닫으면 사라지는 저장소에 보관
   let token = "", data = null, tab = "books", editing = "";
   try { token = sessionStorage.getItem(KEY) || ""; } catch {}
+  if (Number(token.split(".")[1]) < Date.now()) token = "";     // 3시간이 지난 로그인은 서버에 묻지 않고 버립니다
 
   const call = async (action, more = {}) => {
+    const used = token;
     try { return await BD.write(action, { token, ...more }); }
-    catch (err) { if (err.code === "login") leave(err.message); throw err; }
+    catch (err) { if (err.code === "login" && used === token) leave(err.message); throw err; }   // 늦게 온 예전 응답이 새 로그인을 풀지 않게
   };
   function leave(message = "") {
     token = ""; data = null;
@@ -24,12 +26,33 @@ if (window.top !== window) {
     $("password").focus();
   }
 
+  function showPassword(on) {
+    $("password").type = on ? "text" : "password";
+    if (!$("showPw")) return;
+    $("showPw").textContent = on ? "비밀번호 가리기" : "비밀번호 보기";
+    $("showPw").setAttribute("aria-pressed", on);
+  }
+  if ($("showPw")) $("showPw").onclick = () => showPassword($("password").type === "password");
+
+  // 휴대폰에서 연결이 잠깐 끊겨도 들어갈 수 있게 한 번만 더 시도합니다. 비밀번호가 틀렸을 때는 다시 보내지 않습니다
+  async function signIn(password) {
+    try { return await BD.write("adminLogin", { password }); }
+    catch (err) {
+      if (err.code !== "network") throw err;
+      $("loginMsg").textContent = "연결이 늦어 다시 시도하고 있습니다.";
+      await new Promise(r => setTimeout(r, 1000));
+      return BD.write("adminLogin", { password });
+    }
+  }
+
   $("loginForm").addEventListener("submit", async e => {
     e.preventDefault();
+    if ($("loginBtn").disabled) return;
+    showPassword(false);
     $("loginBtn").disabled = true;
     $("loginMsg").textContent = "확인하고 있습니다.";
     try {
-      const res = await BD.write("adminLogin", { password: $("password").value });
+      const res = await signIn($("password").value);
       token = res.token;
       try { sessionStorage.setItem(KEY, token); } catch {}
       $("password").value = "";
@@ -203,5 +226,9 @@ if (window.top !== window) {
   $("reload").onclick = () => load().then(() => { dirty = false; }).then(() => BD.toast("새로 불러왔습니다."), err => BD.toast(err.message));
   $("logout").onclick = () => leave("로그아웃했습니다.");
 
-  if (token) load().catch(err => { $("loginMsg").textContent = err.message; });
+  if (token) {
+    const first = token;
+    $("loginMsg").textContent = "로그인한 화면을 불러오고 있습니다.";
+    load().catch(err => { if (token === first) $("loginMsg").textContent = err.message; });
+  }
 }
