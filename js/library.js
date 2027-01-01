@@ -71,11 +71,46 @@
 
   // 책장: 최근에 꽂힌 책부터 책등으로 세웁니다. 키와 두께는 제목에 따라 늘 같게 정해집니다
   function renderCase() {
-    $("caseBand").hidden = !books.length;
-    $("case").innerHTML = books.slice().reverse().slice(0, 34).map(b => {
+    $("caseBand").hidden = !books.length || BD.hides("case");
+    $("case").innerHTML = books.slice().reverse().slice(0, 38).map(b => {
       const n = [...b.title].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 997, 7);
       return `<button type="button" class="spine p${n % 4}" data-open="${esc(b.id)}" title="${esc(b.title)}" style="${BD.cover(b.title, b.cat).match(/style="([^"]*)"/)[1]};--h:${(76 + n % 23) / 100};--w:${42 + n % 5 * 5}px"><span>${esc(b.title)}</span></button>`;
     }).join("") + '<a class="spine add" href="register.html"><span>책 추천하기</span></a>';
+  }
+
+  // 최근 댓글: 어느 책에서 이야기가 오가는지
+  function renderTalks() {
+    const last = books.flatMap(b => b.comments.map((c, i) => ({ b, c, i }))).sort((x, y) => y.c.date.localeCompare(x.c.date) || y.i - x.i).slice(0, 4);
+    $("talks").hidden = !last.length;
+    $("talkList").innerHTML = last.map(({ b, c }) => `<li><button type="button" data-open="${esc(b.id)}" data-talk="1"><span>${esc(c.text)}</span><small>${esc(c.nick)} · ${esc(b.title)}${newTag(c.date)}</small></button></li>`).join("");
+  }
+
+  // 이달의 함께 읽기: 관리자가 정한 책과 질문. 시작한 날부터 그 책에 달린 댓글이 답이 됩니다
+  const monthly = () => { const b = find(BD.setting("monthBook")); return b && BD.setting("monthAsk") ? b : null; };
+  const monthName = from => (/^\d{4}-\d{2}/.test(from) ? `${+from.slice(5, 7)}월` : "이달");
+  function renderMonth() {
+    const b = monthly();
+    $("month").hidden = !b;
+    if (!b) return;
+    const from = BD.setting("monthFrom"), list = b.comments.filter(c => c.date.replaceAll(".", "-") >= from).reverse();
+    $("monthCover").innerHTML = BD.cover(b.title, b.cat);
+    $("monthCover").dataset.open = $("monthAll").dataset.open = b.id;
+    $("monthTitle").textContent = monthName(from) + "의 함께 읽기";
+    $("monthBook").textContent = `${b.title} · ${who(b)} 추천`;
+    $("monthAsk").textContent = BD.setting("monthAsk");
+    $("monthList").innerHTML = list.length
+      ? list.slice(0, 3).map(c => `<li><span>${esc(c.text)}</span> <small>${esc(c.nick)}${newTag(c.date)}</small></li>`).join("")
+      : '<li class="muted">아직 답이 없습니다. 첫 답을 이어 주세요.</li>';
+    $("monthAll").hidden = list.length <= 3;
+    $("monthAll").textContent = `답 ${list.length}개 모두 보기`;
+    BD.headType();
+  }
+  // 책을 열었을 때 그 책으로 나눈 질문을 댓글 위에 보여 줍니다
+  function renderAsked(b) {
+    const past = BD.setting("monthPast").split("\n").map(l => l.split("|")).filter(x => x.length > 2 && x[1] === b.id).map(x => [x[0], x.slice(2).join("|")]);
+    const all = monthly() === b ? [[BD.setting("monthFrom"), BD.setting("monthAsk")], ...past] : past;
+    $("dAsk").hidden = !all.length;
+    $("dAsk").innerHTML = all.map(([from, ask]) => `<li><small>${esc(from.slice(0, 4))}년 ${monthName(from)}의 질문</small>${esc(ask)}</li>`).join("");
   }
 
   // 오늘의 책: 관리자가 정한 책, 없으면 날마다 한 권씩 차례로
@@ -84,7 +119,7 @@
     if (!books.length) { el.innerHTML = ""; return; }
     const b = books.find(x => x.title === BD.setting("todayBook").trim()) || books[Math.floor(Date.parse(BD.today()) / 864e5) % books.length];
     el.innerHTML = `<button type="button" data-open="${esc(b.id)}">${BD.cover(b.title, b.cat)}<span>
-      <small>오늘의 책</small><b>${esc(b.title)}</b>${b.desc ? `<q>${esc(b.desc)}</q>` : ""}<small>${esc(who(b))}</small></span></button>`;
+      <b>${esc(b.title)}</b>${b.desc ? `<q>${esc(b.desc)}</q>` : ""}<small>${esc(who(b))}</small></span></button>`;
     BD.loadType("BD Quote", 400, b.desc);
   }
 
@@ -103,7 +138,7 @@
 
   function renderAll() {
     renderHero();
-    renderCats(); renderSummary(); renderState(); renderShelf(); renderCase(); renderToday(); renderPicker();
+    renderCats(); renderSummary(); renderState(); renderShelf(); renderCase(); renderMonth(); renderToday(); renderTalks(); renderPicker();
     BD.loadType("BD Book", 700, books.map(b => b.title).join(""));
   }
 
@@ -115,7 +150,7 @@
     if (!books.length && cached) books = cached.books;
     status = "loading";
     renderAll();
-    const mark = () => JSON.stringify([books, ["todayBook", "slogan", "intro", "categories"].map(BD.setting)]), before = mark();
+    const mark = () => JSON.stringify([books, ["todayBook", "slogan", "intro", "categories", "hide", "monthBook", "monthAsk", "monthFrom", "monthPast"].map(BD.setting)]), before = mark();
     const slow = setTimeout(() => {
       if (!books.length) $("state").textContent = "조금만 기다려 주세요. 처음 연결할 때는 몇 초 걸릴 수 있습니다.";
     }, 3500);
@@ -178,6 +213,7 @@
     renderTalk(b);
   }
   function renderTalk(b) {
+    renderAsked(b);
     $("dTalkTitle").textContent = `댓글 ${b.comments.length}`;
     $("dTalk").innerHTML = b.comments.length
       ? b.comments.map(c => `<li><b>${esc(c.nick)}</b><small>${esc(c.date)}</small>${newTag(c.date)}${c.id && isMine(c) ? `<button type="button" class="link" data-untalk="${esc(c.id)}">지우기</button>` : ""}<p>${esc(c.text)}</p></li>`).join("")
@@ -210,34 +246,35 @@
   window.addEventListener("hashchange", openFromHash);
   document.addEventListener("account", () => { if (!busy.size) { renderShelf(); if (openId) renderDetail(); } });
 
-  async function sendTalk() {
-    const id = openId, text = $("talkText").value.trim();
-    if (!find(id) || !text || $("talkBtn").disabled) return;
-    $("talkBtn").disabled = true;
+  // 책 창의 댓글과 첫 화면 '함께 읽기'의 답이 함께 씁니다
+  async function sendTalk(id, input, btn, done) {
+    const text = input.value.trim();
+    if (!find(id) || !text || btn.disabled) return;
+    const repaint = () => { if (openId === id) renderTalk(find(id)); renderMonth(); renderTalks(); };
+    btn.disabled = true;
     // 서버를 기다리지 않고 먼저 보여 주고, 저장에 실패하면 되돌립니다
     const { nick, id: by } = BD.account.member;
     const temp = { id: "", by, nick, text, date: BD.today().replaceAll("-", ".") };
     find(id).comments.push(temp);
-    renderTalk(find(id));
-    $("talkText").value = "";
+    repaint();
+    input.value = "";
     try {
       const res = await BD.write("comment", { bookId: id, text },
         list => { const b = list.find(x => x.id === id); return b && b.comments.some(c => c.by === by && c.text === text); });
       if (res.comment) temp.id = res.comment.id;
-      if (openId === id) renderTalk(find(id));
+      repaint();
       BD.writeCache(books);
-      BD.toast("댓글을 남겼습니다.");
+      BD.toast(done);
     } catch (err) {
       const b = find(id);
       if (b) b.comments = b.comments.filter(c => c !== temp);
-      if (openId === id) {
-        renderTalk(b);
-        if (!$("talkText").value) $("talkText").value = text;   // 쓴 글은 입력칸에 돌려놓습니다
-      }
+      if (b) repaint();
+      if (!input.value && (input.id === "monthText" || openId === id)) input.value = text;   // 쓴 글은 입력칸에 돌려놓습니다
       BD.toast(err.message);
-    } finally { $("talkBtn").disabled = false; }
+    } finally { btn.disabled = false; }
   }
-  $("talkForm").addEventListener("submit", e => { e.preventDefault(); BD.asMember(sendTalk); });
+  $("talkForm").addEventListener("submit", e => { e.preventDefault(); const id = openId; BD.asMember(() => sendTalk(id, $("talkText"), $("talkBtn"), "댓글을 남겼습니다.")); });
+  $("monthForm").addEventListener("submit", e => { e.preventDefault(); const b = monthly(); if (b) BD.asMember(() => sendTalk(b.id, $("monthText"), $("monthBtn"), "답을 남겼습니다.")); });
 
   async function removeTalk(btn) {
     const id = openId;
@@ -249,6 +286,7 @@
       b.comments = b.comments.filter(c => c.id !== btn.dataset.untalk);
       BD.writeCache(books);
       if (openId === id) renderTalk(b);
+      renderMonth(); renderTalks();
     } catch (err) { btn.disabled = false; BD.toast(err.message); }
   }
   async function removeBook(btn) {

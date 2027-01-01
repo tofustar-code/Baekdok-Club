@@ -8,32 +8,32 @@
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="백독도서관">
 <meta property="og:description" content="독서동아리 백독클럽 회원이 추천하는 책">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon.svg?v=20270101b" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png?v=20270101b">
 <meta name="apple-mobile-web-app-title" content="백독도서관">
-<link rel="manifest" href="manifest.webmanifest">
-<script defer src="js/install.js"></script>
-<script defer src="js/inapp.js"></script>
+<link rel="manifest" href="manifest.webmanifest?v=20270101b">
+<script defer src="js/install.js?v=20270101b"></script>
+<script defer src="js/inapp.js?v=20270101b"></script>
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css">
-<script defer src="js/config.js"></script>
-<script defer src="js/common.js"></script>
-<script defer src="js/account.js"></script>
-<script defer src="js/library.js"></script>
+<link rel="stylesheet" href="css/style.css?v=20270101b">
+<script defer src="js/config.js?v=20270101b"></script>
+<script defer src="js/common.js?v=20270101b"></script>
+<script defer src="js/account.js?v=20270101b"></script>
+<script defer src="js/library.js?v=20270101b"></script>
 </head>
 <body>
 <p class="demo-note">연습 모드입니다. 가입·등록·댓글은 이 브라우저에서만 보이고, 실제 구글 시트에는 저장되지 않습니다.</p>
 <header class="top">
-  <a class="brand" href="index.html">백독도서관</a>
+  <a class="brand" href="index.html"><svg class="seal" viewBox="0 0 24 24" aria-hidden="true"><path fill="#a8473c" d="M3 2h18a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path fill="none" stroke="#fff" stroke-width="2" d="M6 7h12M12 7l-1.5 3.500M7.500 10.500h9v7h-9zM7.500 14h9"/></svg>백독도서관</a>
   <nav aria-label="주요 메뉴">
-    <a href="https://www.band.us/band/80232294/post" target="_blank" rel="noopener noreferrer" title="백독클럽 밴드(새 창)">밴드</a>
-    <a href="#books">서가</a>
-    <a href="#mine">나의 백독</a>
+    <a href="#books" aria-current="page">서가</a>
+    <a href="#mine" data-part="mine">나의 백독</a>
     <a href="studio.html">학습자료</a>
     <a href="register.html">책 추천</a>
+    <a href="https://www.band.us/band/80232294/post" data-band target="_blank" rel="noopener noreferrer" title="백독클럽 밴드(새 창)">밴드</a>
   </nav>
   <button type="button" class="account" id="account">로그인</button>
 </header>
@@ -46,7 +46,25 @@
 
   <section class="case band" id="caseBand" aria-label="책장" hidden><div class="case" id="case"></div></section>
 
-  <section class="today band" aria-label="오늘의 책"><div id="today"></div></section>
+  <section class="month band" id="month" aria-labelledby="monthTitle" hidden>
+    <button type="button" id="monthCover" aria-label="함께 읽는 책 열기"></button>
+    <div>
+      <h2 id="monthTitle">이달의 함께 읽기</h2>
+      <p class="muted" id="monthBook"></p>
+      <p class="ask" id="monthAsk"></p>
+      <form id="monthForm">
+        <input id="monthText" maxlength="160" required aria-label="질문에 대한 답" placeholder="내 생각을 한 줄로 이어 주세요 (160자까지)" autocomplete="off">
+        <button class="btn" id="monthBtn">답 남기기</button>
+      </form>
+      <ul id="monthList"></ul>
+      <button type="button" class="link" id="monthAll" data-talk="1" hidden></button>
+    </div>
+  </section>
+
+  <div class="band pair">
+    <section class="today" data-part="today"><h2>오늘의 책</h2><div id="today"></div></section>
+    <section class="talks" id="talks" hidden><h2>최근 댓글</h2><ul id="talkList"></ul></section>
+  </div>
 
   <section class="band" id="books">
     <div class="title"><h2>서가</h2><p class="muted" id="summary">서가를 불러오고 있습니다.</p></div>
@@ -65,8 +83,8 @@
     <noscript><p class="none">서가를 보려면 브라우저의 자바스크립트를 켜 주세요.</p></noscript>
   </section>
 
-  <section class="mine band" id="mine">
-    <div class="title"><h2>나의 백독</h2><p class="muted">‘백독(百讀)’은 세종대왕이 한 책을 백 번 읽듯 거듭 새긴 독서법에서 가져온 이름입니다. 다시 읽을 때마다 원고지 한 칸을 채워 보세요.</p></div>
+  <section class="mine band" id="mine" data-part="mine">
+    <div class="title"><h2>나의 백독</h2><p class="muted" data-text="readIntro">‘백독(百讀)’은 세종대왕이 한 책을 백 번 읽듯 거듭 새긴 독서법에서 가져온 이름입니다. 다시 읽을 때마다 원고지 한 칸을 채워 보세요.</p></div>
     <form id="readForm" class="read">
       <div class="f"><label for="readBook">다시 읽은 책</label><select id="readBook"></select></div>
       <div class="f"><label for="readText">이번에 새로 보인 것 (선택)</label><input id="readText" maxlength="120" autocomplete="off" placeholder="지난번엔 지나쳤던 문장이나 생각"></div>
@@ -82,7 +100,7 @@
     </div>
   </section>
 
-  <section class="band make">
+  <section class="band make" data-part="make">
     <div class="title"><h2>학습자료</h2><p class="muted">ChatGPT가 써 준 답을 붙여넣으면 인쇄할 수 있는 이미지와 PDF로 정리해 줍니다.</p></div>
     <ul>
       <li><a href="studio.html?kind=carousel">카드뉴스</a></li>
@@ -112,6 +130,7 @@
     </div>
   </div>
   <section class="talk">
+    <ul class="asked" id="dAsk" hidden></ul>
     <h3 id="dTalkTitle">댓글</h3>
     <ul id="dTalk"></ul>
     <form id="talkForm">

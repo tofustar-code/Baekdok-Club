@@ -4,31 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>관리자 | 백독도서관</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://fonts.googleapis.com https://script.google.com https://script.googleusercontent.com; form-action 'self'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://script.google.com https://script.googleusercontent.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://fonts.googleapis.com https://fonts.gstatic.com https://script.google.com https://script.googleusercontent.com; form-action 'self'; base-uri 'none'">
 <meta name="description" content="백독도서관 관리자 페이지">
 <meta name="theme-color" content="#ffffff">
 <meta name="robots" content="noindex">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="favicon.svg?v=20270101b" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png?v=20270101b">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=2">
-<script defer src="js/config.js"></script>
-<script defer src="js/common.js?v=2"></script>
-<script defer src="js/kinds.js"></script>
-<script defer src="js/admin.js?v=2"></script>
+<link rel="stylesheet" href="css/style.css?v=20270101b">
+<script defer src="js/config.js?v=20270101b"></script>
+<script defer src="js/common.js?v=20270101b"></script>
+<script defer src="js/kinds.js?v=20270101b"></script>
+<script defer src="js/qr.js?v=20270101b"></script>
+<script defer src="js/admin.js?v=20270101b"></script>
 </head>
 <body>
 <p class="demo-note">연습 모드입니다. 가입·등록·댓글은 이 브라우저에서만 보이고, 실제 구글 시트에는 저장되지 않습니다.</p>
 <header class="top">
-  <a class="brand" href="index.html">백독도서관</a>
+  <a class="brand" href="index.html"><svg class="seal" viewBox="0 0 24 24" aria-hidden="true"><path fill="#a8473c" d="M3 2h18a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"/><path fill="none" stroke="#fff" stroke-width="2" d="M6 7h12M12 7l-1.5 3.500M7.500 10.500h9v7h-9zM7.500 14h9"/></svg>백독도서관</a>
   <nav aria-label="관리 메뉴" id="tabs" hidden>
+    <button type="button" data-tab="home">현황</button>
+    <button type="button" data-tab="members">회원</button>
     <button type="button" data-tab="books">책</button>
     <button type="button" data-tab="comments">댓글</button>
-    <button type="button" data-tab="members">회원</button>
     <button type="button" data-tab="settings">설정</button>
+    <button type="button" data-tab="check">점검과 백업</button>
   </nav>
   <button type="button" class="account" id="logout" hidden>로그아웃</button>
 </header>
@@ -40,21 +43,32 @@
       <div class="f"><label for="password">관리자 비밀번호</label><input id="password" type="password" required autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
       <div class="row"><button class="btn" id="loginBtn">들어가기</button><button type="button" class="link" id="showPw" aria-pressed="false">비밀번호 보기</button></div>
       <p class="msg" id="loginMsg" role="status"></p>
-      <p class="muted">비밀번호는 구글 시트의 ‘백독도서관 → 관리자 비밀번호 정하기’에서 정하고 바꿉니다.</p>
+      <p class="muted">비밀번호를 잊었다면 구글 시트의 ‘백독도서관 → 관리자 비밀번호 정하기’에서 새로 정해 주세요.</p>
     </form>
   </section>
 
   <section class="band" id="panel" hidden>
     <div class="title"><h2 id="panelTitle"></h2><p class="muted" id="panelNote"></p></div>
-    <div class="tools admin-tools" id="panelTools">
-      <input type="search" id="find" aria-label="찾기" placeholder="찾기">
-      <button type="button" class="btn line" id="reload">새로고침</button>
+    <div id="home" hidden></div>
+    <div id="lists" hidden>
+      <div class="tools admin-tools">
+        <input type="search" id="find" aria-label="찾기" placeholder="찾기">
+        <span id="filters"></span>
+        <button type="button" class="btn line" id="addMember" hidden>회원 여러 명 넣기</button>
+        <button type="button" class="btn line" id="reload">새로고침</button>
+      </div>
+      <div class="bulk" id="bulk" hidden></div>
+      <div class="scroll" id="rows"></div>
     </div>
-    <div class="rows" id="rows"></div>
+    <div id="check" hidden></div>
     <form class="settings" id="settings" hidden>
       <div class="f"><label for="notice_">공지</label><input id="notice_" maxlength="200"><small>모든 화면 맨 위에 보입니다. 비우면 보이지 않습니다.</small></div>
       <div class="f"><label for="todayBook">오늘의 책</label><select id="todayBook"></select><small>첫 화면에 소개할 책입니다.</small></div>
       <div class="f"><label for="joinCode">가입 코드</label><input id="joinCode" maxlength="40" autocomplete="off"><small>적어 두면 이 코드를 아는 사람만 가입할 수 있습니다. 비우면 누구나 가입할 수 있습니다.</small></div>
+      <h3>이달의 함께 읽기</h3>
+      <div class="f"><label for="monthBook">함께 읽을 책</label><select id="monthBook"></select><small>책과 질문을 정하면 첫 화면에 보입니다. ‘하지 않음’을 고르면 사라지고, 모인 댓글은 책에 그대로 남습니다.</small></div>
+      <div class="f"><label for="monthAsk">질문</label><input id="monthAsk" maxlength="200" autocomplete="off" placeholder="다시 읽으니 처음과 다르게 보인 장면은 어디인가요?"></div>
+      <div class="f"><label for="monthFrom">시작한 날</label><input id="monthFrom" type="date"><small id="monthSaid">이날부터 그 책에 달린 댓글을 답으로 모읍니다. 비우면 오늘로 정해집니다.</small></div>
       <h3>첫 화면</h3>
       <div class="f"><label for="slogan_">표어</label><textarea id="slogan_" rows="4" maxlength="60" placeholder="백 권의 스쳐&#10;가는 책보다,&#10;백 번 새기는&#10;한 권의 책."></textarea><small>원고지에 쓰는 글입니다. 한 줄에 7자까지, 네 줄까지 적습니다.</small></div>
       <div class="f"><label for="intro_">소개 글</label><input id="intro_" maxlength="120" placeholder="독서동아리 백독클럽 회원이 거듭 읽고 추천한 책을 모았습니다."></div>
@@ -62,6 +76,12 @@
       <div class="two"><div class="f"><label for="cohortFrom">첫 기수</label><input id="cohortFrom" type="number" min="1" max="999"></div><div class="f"><label for="cohortTo">마지막 기수</label><input id="cohortTo" type="number" min="1" max="999"></div></div>
       <div class="f"><label for="categories">책 주제</label><textarea id="categories" rows="12" maxlength="2000"></textarea><small>한 줄에 하나씩 ‘이름: 낱말, 낱말’로 적습니다. 책에 적힌 주제에 그 낱말이 있으면 이 주제로 모읍니다. 이름을 바꿀 때는 예전 이름을 낱말에 적어 두세요. 어디에도 맞지 않는 책은 맨 마지막 주제에 들어갑니다.</small></div>
       <details class="guides"><summary>학습자료 요청문 지침</summary><div id="guides"></div></details>
+      <h3>메뉴와 첫 화면 구성</h3>
+      <div class="f"><label for="bandUrl">밴드 주소</label><input id="bandUrl" type="url" maxlength="300" placeholder="https://www.band.us/band/80232294/post"><small>메뉴의 ‘밴드’를 누르면 열리는 주소입니다.</small></div>
+      <fieldset class="parts"><legend>첫 화면에 보일 부분</legend>
+        <label><input type="checkbox" data-show="case"> 책장</label><label><input type="checkbox" data-show="today"> 오늘의 책</label><label><input type="checkbox" data-show="mine"> 나의 백독</label><label><input type="checkbox" data-show="make"> 학습자료</label></fieldset>
+      <div class="f"><label for="readIntro">‘나의 백독’ 안내 글</label><textarea id="readIntro" rows="3" maxlength="300" placeholder="‘백독(百讀)’은 세종대왕이 한 책을 백 번 읽듯 거듭 새긴 독서법에서 가져온 이름입니다. 다시 읽을 때마다 원고지 한 칸을 채워 보세요."></textarea></div>
+      <div class="f"><label for="writeIntro">‘책 추천’ 안내 글</label><textarea id="writeIntro" rows="3" maxlength="300" placeholder="거듭 읽고 싶은 책을 서가에 꽂아 주세요. 추천한 사람은 가입할 때 정한 닉네임과 기수로 보입니다."></textarea></div>
       <p class="muted">흐리게 보이는 것은 기본값입니다. 칸을 비우면 기본값을 씁니다.</p>
       <button class="btn" id="saveSettings">저장</button>
     </form>

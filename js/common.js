@@ -1,5 +1,6 @@
 /* 백독도서관 공통 기능: 서버 통신, 책 표지, 알림. 모든 페이지가 함께 씁니다. (설정은 config.js) */
 const BD = (() => {
+  const V = new URL(document.currentScript.src).search;      // 파일 주소 뒤의 ?v= 값
   const KEYS = {
     cache: "baekdok_books_cache_v13",
     member: "baekdok_member_v1",      // 로그인 정보 { token, member, liked }
@@ -129,7 +130,7 @@ const BD = (() => {
   // 화면에서 바뀐 것만 고쳐 둡니다. 서버에서 받은 시각(at)은 그대로 둡니다
   function writeCache(books) {
     const c = readCache() || { at: 0 };
-    store.set(KEYS.cache, { ...c, books });
+    store.set(KEYS.cache, { ...c, books, tag: "" });     // 내용이 달라졌으니 다음에는 서버에서 모두 받습니다
   }
   // 등록에 성공한 책을 저장본에 넣어, 서가로 돌아가면 바로 보이게 합니다
   function addToCache(raw) {
@@ -144,19 +145,23 @@ const BD = (() => {
 
   // 읽기: 실패하면 잠깐 쉬었다가(한꺼번에 몰리지 않게) 다른 방식으로 한 번 더 시도해도 안전합니다
   async function list() {
-    const url = SITE.apiUrl + "?action=list";
+    const c = readCache(), url = SITE.apiUrl + "?action=list" + (c && c.tag ? "&have=" + encodeURIComponent(c.tag) : "");
     let data;
     if (demo) data = await (await practice()).list(() => fetchJSON(url, 12000));
     else try { data = await fetchJSON(url, 12000); } catch {
       await new Promise(r => setTimeout(r, 300 + Math.random() * 1200));
       data = await jsonp(url, 12000);
     }
+    if (data && data.same && c) {                       // 이 기기에 받아 둔 목록이 가장 새것입니다
+      store.set(KEYS.cache, { ...c, at: Date.now() });
+      return c.books;
+    }
     if (!data || !data.ok || !Array.isArray(data.books)) throw new Error("bad response");
     settings = data.settings || {};
     useCats(setting("categories"));
     const books = data.books.map(toBook);
-    store.set(KEYS.cache, { at: Date.now(), books, settings });
-    showNotice();
+    store.set(KEYS.cache, { at: Date.now(), tag: data.tag || "", books, settings });
+    showNotice(); dress();
     return books;
   }
 
@@ -173,7 +178,7 @@ const BD = (() => {
     let res;
     try {
       const body = { token: (account || {}).token, ...data, action };
-      res = demo ? await (await practice()).run(body) : await fetchJSON(SITE.apiUrl, 25000, body);
+      res = demo ? await (await practice()).run(body) : await fetchJSON(SITE.apiUrl, action === "adminBulk" ? 120000 : 25000, body);
     } catch (err) {
       if (landed) {
         const books = await list().catch(() => null);
@@ -194,7 +199,7 @@ const BD = (() => {
     // '||=' 같은 새 문법은 오래된 태블릿에서 파일 전체를 멈추게 하므로 이 파일에서는 쓰지 않습니다
     practicing = practicing || new Promise((resolve, reject) => {
       const s = document.createElement("script");
-      s.src = "js/demo.js";
+      s.src = "js/demo.js" + V;
       s.onload = () => resolve(window.DEMO);
       s.onerror = reject;
       document.head.appendChild(s);
@@ -226,8 +231,18 @@ const BD = (() => {
     if (!chars || loaded[family] === chars) return;
     loaded[family] = chars;
     try {
+      const face = async src => document.fonts.add(await new FontFace(family, src, { weight: String(weight) }).load());
+      // 한 번 받은 글꼴은 기기에 보관해 다음부터 바로 씁니다
+      const key = new URL("font/" + encodeURIComponent(family) + "?" + encodeURIComponent(chars), location.href).href;
+      const box = window.caches ? await caches.open("baekdok-fonts").catch(() => null) : null, kept = box && await box.match(key);
+      if (kept) return await face(await kept.arrayBuffer());
       const css = await (await fetch(`https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@${weight}&text=${encodeURIComponent(chars)}`)).text();
-      document.fonts.add(await new FontFace(family, `url(${css.match(/url\(([^)]+)\)/)[1]})`, { weight: String(weight) }).load());
+      const file = await (await fetch(css.match(/url\(([^)]+)\)/)[1])).arrayBuffer();
+      await face(file.slice(0));
+      if (!box) return;
+      const same = (await box.keys()).filter(k => k.url.split("?")[0] === key.split("?")[0]);
+      await Promise.all(same.slice(0, Math.max(0, same.length - 5)).map(k => box.delete(k)));     // 글자 묶음이 바뀌므로 여섯 벌까지만 둡니다
+      await box.put(key, new Response(file));
     } catch {}
   }
 
@@ -241,6 +256,18 @@ const BD = (() => {
       document.body.prepend(p);
     }
     p.textContent = text;
+  }
+
+  // 관리자 페이지에서 바꾼 밴드 주소, 안내 글, 숨긴 부분을 화면에 입힙니다
+  const hides = name => setting("hide").split(",").map(s => s.trim()).includes(name);
+  function dress() {
+    const band = safeURL(setting("bandUrl"));
+    document.querySelectorAll("[data-band]").forEach(a => { if (band) a.href = band; });
+    document.querySelectorAll("[data-text]").forEach(el => {
+      if (el.dataset.first === undefined) el.dataset.first = el.textContent;
+      el.textContent = setting(el.dataset.text) || el.dataset.first;
+    });
+    document.querySelectorAll("[data-part]").forEach(el => { el.hidden = hides(el.dataset.part); });
   }
 
   // 화면을 오래 두었다가 돌아오면 새 내용을 받습니다
@@ -293,13 +320,13 @@ const BD = (() => {
   }
 
   if (demo) document.documentElement.classList.add("demo");
-  showNotice();
-  const headType = () => loadType("BD Head", 700, [...document.querySelectorAll(".brand,main h1,main h2")].map(el => el.textContent).join("") + "로그인 회원가입 내 계정 책 댓글 회원 설정 추천한 책 고치기 정보");
+  showNotice(); dress();
+  const headType = () => loadType("BD Head", 700, [...document.querySelectorAll(".brand,main h1,main h2,.ask")].map(el => el.textContent).join("") + "로그인 회원가입 내 계정 현황 책 댓글 회원 설정 점검과 백업 추천한 책 고치기 정보 새 핀번호 한꺼번에");
   headType();
 
   return {
     KEYS, CAT_NAMES, useCats, onReturn, $, esc, store, demo, today, newTag, safeURL, toBook, toComment, list, recentList, write, readCache, writeCache, addToCache,
-    setting, setAccount, cover, loadType, headType, toast, copy, saveFile,
+    V, hides, setting, setAccount, cover, loadType, headType, toast, copy, saveFile,
     get account() { return account; }
   };
 })();

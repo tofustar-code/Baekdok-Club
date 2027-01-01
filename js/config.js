@@ -6,7 +6,7 @@ const SITE = {
   apiUrl: "https://script.google.com/macros/s/AKfycbwY4uILR9cx6fDkSlVczdqulzWgcwtBUXNwD2Avc3_DV8KsBWhxFjHkY3AuR8GxS-qlsg/exec",
 
   // 서가에 한 번에 보여 줄 책 수 (나머지는 '더 보기'로 펼칩니다)
-  booksPerPage: 24,
+  booksPerPage: 12,
 
   // 가입할 때 고를 수 있는 동아리 기수
   cohortFrom: 39,

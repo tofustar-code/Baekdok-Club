@@ -33,7 +33,7 @@ window.DEMO = (() => {
   const drop = (kind, id) => { db[kind] = db[kind].filter(x => x.id !== id); if (kind === "books") db.comments = db.comments.filter(c => c.bookId !== id); };
   const fields = p => ({ title: p.title, category: p.category, description: p.description, bookUrl: p.bookUrl });
   const admin = p => p.token === "admin" || fail("다시 로그인해 주세요.", "login");
-  const flip = (kind, p) => { admin(p); const x = get(kind, p.id); if (p.op === "delete") drop(kind, p.id); else if (p.op === "save") Object.assign(x, fields(p)); else x.hidden = p.op === "hide"; };
+  const flip = (kind, p) => { admin(p); const x = get(kind, p.id); if (p.op === "delete") drop(kind, p.id); else if (p.op === "save") Object.assign(x, fields(p)); else if (p.op === "category") x.category = p.category; else x.hidden = p.op === "hide"; };
 
   const actions = {
     signup(p) {
@@ -56,11 +56,23 @@ window.DEMO = (() => {
       return { likes: b.likes };
     },
     adminLogin: () => ({ token: "admin" }),
-    adminData(p) { admin(p); return JSON.parse(JSON.stringify({ books: db.books, comments: db.comments, members: db.members.map(({ pin, ...m }) => m), settings: db.settings })); },
+    adminData(p) { admin(p); return JSON.parse(JSON.stringify({ books: db.books, comments: db.comments, members: db.members.map(({ pin, ...m }) => m), settings: db.settings, server: 4 })); },
     adminBook: p => flip("books", p),
     adminComment: p => flip("comments", p),
+    adminBulk(p) {
+      admin(p);
+      const work = actions[{ books: "adminBook", comments: "adminComment", members: "adminMember" }[p.kind]];
+      return { results: p.list.map(x => { try { return { ok: true, ...work({ ...x, token: p.token }) }; } catch (err) { if (!err.known) throw err; return { ok: false, message: err.message }; } }) };
+    },
+    adminPassword(p) { admin(p); return { token: "admin" }; },
     adminMember(p) {
       admin(p);
+      if (p.op === "add") {
+        if (db.members.some(m => m.nick === p.nick)) fail("이미 쓰고 있는 닉네임입니다.");
+        const pin = String(2050 + Math.floor(Math.random() * 7000)), m = { id: uid("m"), nick: p.nick, cohort: p.cohort, joined: today(), stopped: false };
+        db.members.push({ ...m, pin });
+        return { member: m, pin };
+      }
       const m = get("members", p.id);
       if (p.op === "delete") drop("members", p.id);
       else if (p.op === "resetPin") return { pin: m.pin = String(2050 + Math.floor(Math.random() * 7000)) };
